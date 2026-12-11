@@ -15,6 +15,7 @@ import GlobalOfrendasModal from './GlobalOfrendasModal';
 import GlobalGastosModal from './GlobalGastosModal';
 import GlobalCalendarioModal from './GlobalCalendarioModal';
 import { I } from './Icons';
+import NavVoluntarioMovil from './NavVoluntarioMovil';
 
 const ROUTE_INFO = {
   '/administracion':                    { section: 'Administración',    title: 'Dashboard' },
@@ -58,11 +59,10 @@ const ROUTE_INFO = {
   '/lider_ministerio/tablero':          { section: 'Ministerio',         title: 'Quién va dónde' },
   '/lider_ministerio/calendario':       { section: 'Ministerio',         title: 'Calendario' },
   '/lider_ministerio/configuracion':    { section: 'Ministerio',         title: 'Configuración' },
-  '/voluntario':                        { section: 'Voluntario',         title: 'Mi calendario' },
-  '/voluntario/calendario':             { section: 'Voluntario',         title: 'Mi calendario' },
-  '/voluntario/invitaciones':           { section: 'Voluntario',         title: 'Invitaciones' },
-  '/voluntario/puestos':                { section: 'Voluntario',         title: 'Mis puestos' },
-  '/voluntario/configuracion':          { section: 'Voluntario',         title: 'Configuración' },
+  '/voluntario':                        { section: 'Voluntario',         title: 'Mi servicio' },
+  '/voluntario/servicio':               { section: 'Voluntario',         title: 'Mi servicio' },
+  '/voluntario/calendario':             { section: 'Voluntario',         title: 'Calendario de la iglesia' },
+  '/voluntario/configuracion':          { section: 'Voluntario',         title: 'Mi cuenta' },
   '/avisos':                            { section: 'Avisos',             title: 'Avisos' },
 };
 
@@ -202,6 +202,7 @@ export default function Layout() {
         {/* Page content */}
         <main className="page">
           <Outlet />
+          {role === ROLES.VOLUNTARIO && <NavVoluntarioMovil />}
         </main>
       </div>
 

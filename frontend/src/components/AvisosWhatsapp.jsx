@@ -38,23 +38,23 @@ export default function AvisosWhatsapp() {
 
   if (cargando) return null;
 
-  const caja = { border: '1px solid #E2E6EC', borderRadius: 14, padding: 16, marginBottom: 16, background: '#fff', fontFamily: FONT };
-  const boton = (fondo) => ({ minHeight: 48, padding: '0 18px', borderRadius: 10, border: 'none', background: fondo, color: '#fff', fontSize: 16, fontWeight: 600, fontFamily: FONT, cursor: 'pointer' });
+  const caja = { border: '1px solid #E2E6EC', borderRadius: 18, padding: 18, marginBottom: 16, background: '#fff', fontFamily: FONT };
+  const boton = (fondo) => ({ minHeight: 56, padding: '0 20px', borderRadius: 14, border: 'none', background: fondo, color: '#fff', fontSize: 18, fontWeight: 600, fontFamily: FONT, cursor: 'pointer' });
 
   return (
     <div style={caja}>
-      <div style={{ fontSize: 17, fontWeight: 700, color: NAVY, marginBottom: 6 }}>Avisos por WhatsApp</div>
-      <div style={{ fontSize: 15, color: '#5B6675', marginBottom: 12 }}>
-        Cada viernes te escribimos para que confirmes tu servicio del domingo. Contestas desde ahí mismo con un botón.
+      <div style={{ fontSize: 22, fontWeight: 800, color: NAVY, marginBottom: 6 }}>Avisos por WhatsApp</div>
+      <div style={{ fontSize: 17, color: '#4F5A69', marginBottom: 14, lineHeight: 1.4 }}>
+        Cada viernes te escribimos para preguntarte por el domingo. Contestas ahí mismo con un botón.
       </div>
-      <label htmlFor="aw-num" style={{ fontSize: 15, color: NAVY, display: 'block', marginBottom: 6 }}>Tu WhatsApp (10 dígitos)</label>
+      <label htmlFor="aw-num" style={{ fontSize: 17, fontWeight: 600, color: NAVY, display: 'block', marginBottom: 6 }}>Tu WhatsApp (10 dígitos)</label>
       <input id="aw-num" type="tel" inputMode="numeric" value={numero} onChange={(e) => setNumero(e.target.value)}
         placeholder="4491234567"
-        style={{ width: '100%', maxWidth: 260, minHeight: 48, fontSize: 17, padding: '0 12px', borderRadius: 10, border: '1px solid #CBD2DC', marginBottom: 12, fontFamily: FONT }} />
+        style={{ width: '100%', maxWidth: 280, minHeight: 56, fontSize: 20, padding: '0 12px', borderRadius: 10, border: '1px solid #CBD2DC', marginBottom: 12, fontFamily: FONT }} />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         {acepta ? (
           <>
-            <span style={{ fontSize: 15, color: VERDE, fontWeight: 600 }}>Recibes avisos por WhatsApp</span>
+            <span style={{ fontSize: 17, color: VERDE, fontWeight: 700 }}>Recibes avisos por WhatsApp</span>
             <button type="button" disabled={guardando} onClick={() => guardar(true)} style={boton(NAVY)}>Guardar número</button>
             <button type="button" disabled={guardando} onClick={() => guardar(false)} style={boton('#7A8699')}>Ya no quiero avisos</button>
           </>
@@ -62,7 +62,7 @@ export default function AvisosWhatsapp() {
           <button type="button" disabled={guardando} onClick={() => guardar(true)} style={boton(VERDE)}>Sí, quiero recibir avisos</button>
         )}
       </div>
-      {msg && <div style={{ fontSize: 15, color: NAVY, marginTop: 10 }}>{msg}</div>}
+      {msg && <div style={{ fontSize: 17, color: NAVY, marginTop: 10 }}>{msg}</div>}
     </div>
   );
 }

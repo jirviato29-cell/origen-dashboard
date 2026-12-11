@@ -94,11 +94,10 @@ const navByRole = {
   ],
   [ROLES.VOLUNTARIO]: [
     { group: 'Voluntario', items: [
-      { to: '/voluntario/calendario',    label: 'Mi calendario', icon: I.calendar },
-      { to: '/voluntario/invitaciones',  label: 'Invitaciones',  icon: I.hand, badge: 'invitacionesPendientes' },
-      { to: '/voluntario/puestos',       label: 'Mis puestos',   icon: I.pin, badge: 'puestosNuevos' },
+      { to: '/voluntario/servicio',      label: 'Mi servicio',  icon: I.home, badge: 'invitacionesPendientes' },
+      { to: '/voluntario/calendario',    label: 'Calendario de la iglesia', icon: I.calendar },
       { to: '/avisos',                   label: 'Avisos',        icon: I.bell, badge: 'avisosNoLeidos' },
-      { to: '/voluntario/configuracion', label: 'Configuración', icon: I.settings },
+      { to: '/voluntario/configuracion', label: 'Mi cuenta',     icon: I.settings },
     ]},
   ],
 };
