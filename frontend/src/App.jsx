@@ -37,9 +37,8 @@ import EquiposPage from './pages/stewardship/EquiposPage';
 import Avisos from './pages/stewardship/Avisos';
 import BienvenidaCasaPage from './pages/anfitriones/BienvenidaCasaPage';
 import { LiderVoluntarios, LiderPosiciones, LiderProgramar, LiderTablero, LiderCalendario } from './pages/lider/PanelLider';
-import PanelVoluntario from './pages/voluntario/PanelVoluntario';
-import Invitaciones from './pages/voluntario/Invitaciones';
-import MisPuestos from './pages/voluntario/MisPuestos';
+import MiServicio from './pages/voluntario/MiServicio';
+import CalendarioIglesia from './pages/voluntario/CalendarioIglesia';
 import LoginVoluntario from './pages/voluntario/LoginVoluntario';
 import Configuracion from './pages/Configuracion';
 import MisAvisos from './pages/avisos/MisAvisos';
@@ -188,10 +187,13 @@ function AppRoutes() {
       <Route path="/voluntario" element={
         <ProtectedRoute routeRole="voluntario"><Layout /></ProtectedRoute>
       }>
-        <Route index element={<Navigate to="/voluntario/calendario" replace />} />
-        <Route path="calendario"    element={<PanelVoluntario />} />
-        <Route path="invitaciones"  element={<Invitaciones />} />
-        <Route path="puestos"       element={<MisPuestos />} />
+        {/* "Mi servicio" junta lo que antes eran Mi calendario, Invitaciones y
+            Mis puestos; las direcciones viejas llevan ahí. */}
+        <Route index element={<Navigate to="/voluntario/servicio" replace />} />
+        <Route path="servicio"      element={<MiServicio />} />
+        <Route path="calendario"    element={<CalendarioIglesia />} />
+        <Route path="invitaciones"  element={<Navigate to="/voluntario/servicio" replace />} />
+        <Route path="puestos"       element={<Navigate to="/voluntario/servicio" replace />} />
         <Route path="configuracion" element={<Configuracion />} />
       </Route>
 

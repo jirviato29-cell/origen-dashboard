@@ -71,9 +71,11 @@ export default function useDisponibilidadMes(mesInicial) {
           x.fecha === item.fecha && x.evento_id === item.evento_id ? { ...x, estado } : x),
       }));
       setEditando(e => { const n = { ...e }; delete n[clave]; return n; });
+      return true;
     } catch (err) {
       setError(err.response?.data?.error || 'No se pudo guardar tu respuesta');
       if (err.response?.status === 403) { setCargando(true); setRecarga(n => n + 1); }
+      return false;
     } finally {
       setEnviando(null);
     }
