@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AvisoDestacado from '../../components/AvisoDestacado';
-import AvisosWhatsapp from '../../components/AvisosWhatsapp';
 import { I } from '../../components/Icons';
 import { useAuth } from '../../context/AuthContext';
 import { useTiposEvento } from '../../context/TiposEventoContext';
@@ -371,8 +370,6 @@ export default function MiServicio() {
             </Link>
           </section>
         )}
-
-        <AvisosWhatsapp />
       </div>
       {gracias && <Gracias tipo={gracias} onClose={() => setGracias(null)} />}
     </>
