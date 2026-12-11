@@ -11,7 +11,6 @@ const NAVY_500 = '#3E6499';
 const NAVY_300 = '#9CB0CC';
 const ORANGE_500 = '#FF6B2B';
 const GRAY_500 = '#7A8699';
-const GRAY_200 = '#E2E6EC';
 const GRAY_100 = '#EEF1F5';
 const RED = '#EF4444';
 
@@ -22,25 +21,26 @@ const CSS = `
 .lv-wrap{width:100%;max-width:440px;position:relative;z-index:1;}
 .lv-brand{text-align:center;margin-bottom:34px;}
 .lv-brand img{width:172px;height:auto;display:block;margin:0 auto;}
-.lv-tag{margin-top:14px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${NAVY_300};}
-.lv-panel{background:#fff;border-radius:22px;padding:30px 28px 28px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.2);}
-.lv-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${ORANGE_500};margin-bottom:7px;}
-.lv-title{font-size:25px;font-weight:800;letter-spacing:-.03em;color:${NAVY_900};margin:0;}
-.lv-sub{font-size:13px;color:${GRAY_500};margin-top:5px;margin-bottom:22px;}
-.lv-label{display:block;font-size:13px;font-weight:600;color:${NAVY_900};margin-bottom:8px;}
-.lv-hint{font-weight:400;color:${GRAY_500};}
-.lv-input{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid ${GRAY_200};font-size:15px;outline:none;box-sizing:border-box;color:${NAVY_900};font-family:inherit;background:#fff;transition:border-color .15s;}
+.lv-tag{margin-top:14px;font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${NAVY_300};}
+.lv-panel{background:#fff;border-radius:24px;padding:30px 24px 28px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.2);}
+.lv-eyebrow{font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:${ORANGE_500};margin-bottom:7px;}
+.lv-title{font-size:30px;font-weight:800;letter-spacing:-.03em;color:${NAVY_900};margin:0;}
+.lv-sub{font-size:18px;line-height:1.4;color:#4F5A69;margin-top:8px;margin-bottom:24px;}
+.lv-label{display:block;font-size:18px;font-weight:700;color:${NAVY_900};margin-bottom:8px;}
+.lv-hint{display:block;font-size:16px;font-weight:500;color:#4F5A69;margin-top:2px;}
+.lv-input{width:100%;min-height:60px;padding:12px 16px;border-radius:14px;border:2px solid #CBD2DC;font-size:21px;outline:none;box-sizing:border-box;color:${NAVY_900};font-family:inherit;background:#fff;transition:border-color .15s;}
 .lv-input:focus{border-color:${NAVY_900};}
 .lv-input.lv-err{border-color:${RED};}
-.lv-field{margin-bottom:16px;}
-.lv-clave{letter-spacing:.5em;font-weight:700;text-align:center;}
-.lv-error{margin:0 0 16px;font-size:12.5px;color:${RED};font-weight:500;}
-.lv-btn{width:100%;padding:12px 14px;border-radius:10px;border:none;font-size:15px;font-weight:700;font-family:inherit;background:${NAVY_900};color:#fff;cursor:pointer;transition:background .15s;}
+.lv-field{margin-bottom:20px;}
+.lv-clave{letter-spacing:.4em;font-weight:800;text-align:center;font-size:30px;}
+.lv-error{margin:0 0 18px;font-size:17px;line-height:1.4;color:${RED};font-weight:500;}
+.lv-btn{width:100%;min-height:62px;padding:12px 14px;border-radius:14px;border:none;font-size:21px;font-weight:700;font-family:inherit;background:${NAVY_900};color:#fff;cursor:pointer;transition:background .15s;}
 .lv-btn:disabled{background:${GRAY_100};color:${GRAY_500};cursor:not-allowed;}
 .lv-foot{margin-top:20px;text-align:center;}
-.lv-back{font-size:12px;font-weight:600;color:${NAVY_300};text-decoration:none;}
+.lv-back{font-size:16px;font-weight:600;color:${NAVY_300};text-decoration:none;}
 .lv-back:hover{color:#fff;}
-.lv-copyright{text-align:center;font-size:11px;color:${NAVY_500};margin-top:20px;}
+.lv-olvido{margin-top:18px;padding:14px 16px;border-radius:14px;background:#F1F5FA;font-size:17px;line-height:1.4;color:#112540;text-align:center;}
+.lv-copyright{text-align:center;font-size:14px;color:${NAVY_500};margin-top:20px;}
 `;
 
 export default function LoginVoluntario() {
@@ -90,17 +90,17 @@ export default function LoginVoluntario() {
         <div className="lv-panel">
           <div className="lv-eyebrow">Voluntarios</div>
           <h1 className="lv-title">Entra a tu espacio</h1>
-          <div className="lv-sub">Usa el nombre de acceso que te dio tu líder de ministerio.</div>
+          <div className="lv-sub">Escribe tu nombre y los últimos 4 números de tu WhatsApp.</div>
 
           <div className="lv-field">
-            <label className="lv-label" htmlFor="lv-apodo">Tu nombre de acceso</label>
+            <label className="lv-label" htmlFor="lv-apodo">Tu nombre</label>
             <input
               id="lv-apodo"
               ref={apodoRef}
               className={`lv-input${error ? ' lv-err' : ''}`}
               type="text"
               autoComplete="username"
-              placeholder="Como te registró tu líder"
+              placeholder="Como te anotó tu líder"
               value={apodo}
               onChange={e => { setApodo(e.target.value); setError(''); }}
               onKeyDown={e => e.key === 'Enter' && handleEnter()}
@@ -109,16 +109,16 @@ export default function LoginVoluntario() {
 
           <div className="lv-field">
             <label className="lv-label" htmlFor="lv-clave">
-              Clave <span className="lv-hint">(los últimos 4 de tu WhatsApp)</span>
+              Tu clave <span className="lv-hint">Los últimos 4 números de tu WhatsApp</span>
             </label>
             <input
               id="lv-clave"
               className={`lv-input lv-clave${error ? ' lv-err' : ''}`}
-              type="password"
+              type="text"
               inputMode="numeric"
-              autoComplete="current-password"
+              autoComplete="one-time-code"
               maxLength={4}
-              placeholder="••••"
+              placeholder="0000"
               value={clave}
               onChange={handleClave}
               onKeyDown={e => e.key === 'Enter' && handleEnter()}
@@ -128,8 +128,10 @@ export default function LoginVoluntario() {
           {error && <p className="lv-error">{error}</p>}
 
           <button className="lv-btn" onClick={handleEnter} disabled={!listo || loading}>
-            {loading ? 'Verificando…' : 'Entrar'}
+            {loading ? 'Entrando…' : 'Entrar'}
           </button>
+
+          <div className="lv-olvido">¿Olvidaste tu nombre o tu clave? Pregúntale a tu líder de ministerio.</div>
         </div>
 
         <div className="lv-foot">
