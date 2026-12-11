@@ -40,12 +40,16 @@ const pushRouter                 = require('./routes/push');
 const miPerfilRouter             = require('./routes/miPerfil');
 const avisosRouter               = require('./routes/avisos');
 const misAvisosRouter            = require('./routes/misAvisos');
+const whatsappWebhookRouter      = require('./routes/whatsappWebhook');
+const recordatoriosRouter        = require('./routes/recordatoriosVoluntarios');
+const voluntarioWhatsappRouter   = require('./routes/voluntarioWhatsapp');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
-app.use(express.json());
+// rawBody: el webhook de WhatsApp necesita el cuerpo tal cual para revisar la firma de Meta.
+app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', app: 'Origen Dashboard' }));
 
@@ -74,6 +78,11 @@ app.use('/api/avisos', avisosRouter);
 // req.campus, así que se monta antes del campusMiddleware, igual que push.
 app.use('/api/mis-avisos', misAvisosRouter);
 
+// WhatsApp: webhook de Meta (firma propia) y envío semanal (llave propia o
+// sesión de stewardship/pastor para la vista previa). No dependen de req.campus.
+app.use('/api/whatsapp/webhook', whatsappWebhookRouter);
+app.use('/api/recordatorios', recordatoriosRouter);
+
 // A partir de aquí todas las peticiones resuelven req.campus
 app.use(campusMiddleware);
 
@@ -94,6 +103,8 @@ app.use('/api/lider/perfil', liderPerfilRouter);
 app.use('/api/voluntario/disponibilidad', voluntarioDisponibilidadRouter);
 // Protegido: mismo requireVoluntario. "Mis puestos": ve sus asignaciones (solo lectura).
 app.use('/api/voluntario/puestos', voluntarioPuestosRouter);
+// Protegido: mismo requireVoluntario. Acepta avisos por WhatsApp y su número.
+app.use('/api/voluntario/whatsapp', voluntarioWhatsappRouter);
 
 
 // Finanzas: exigen sesión (cualquier rol).
