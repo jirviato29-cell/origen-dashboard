@@ -4,6 +4,7 @@ import { voluntarioPuestosApi } from '../../services/api';
 import { useTiposEvento } from '../../context/TiposEventoContext';
 import { marcarPuestosVistos, invalidarPuestosNuevos } from '../../hooks/usePuestosNuevos';
 import { I } from '../../components/Icons';
+import AvisosWhatsapp from '../../components/AvisosWhatsapp';
 
 // "Mis puestos" del voluntario: SOLO LECTURA de las posiciones asignadas por su
 // líder, de la fecha más próxima a la más lejana, agrupadas por mes. Cada tarjeta
@@ -185,6 +186,8 @@ export default function MisPuestos() {
   return (
     <div className="mp-root">
       <style>{CSS}</style>
+
+      <AvisosWhatsapp />
 
       {error && <div className="mp-error">{error}</div>}
 
