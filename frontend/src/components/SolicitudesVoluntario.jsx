@@ -152,6 +152,8 @@ export default function SolicitudesVoluntario() {
                 WhatsApp {s.whatsapp}
                 {s.ministerios?.length > 0 && <> · Quiere servir en: {s.ministerios.join(', ')}</>}
                 {s.asiste_desde && <> · {ASISTE[s.asiste_desde]}</>}
+                {s.bautizado === true && <> · Bautizado{s.iglesia_bautizo ? ` en ${s.iglesia_bautizo}` : ''}</>}
+                {s.bautizado === false && <> · Todavía no se bautiza</>}
                 {s.es_menor && <><br />Menor de edad. Tutor: {s.tutor_nombre} ({s.tutor_whatsapp})</>}
                 {s.comentario && <><br />“{s.comentario}”</>}
               </div>

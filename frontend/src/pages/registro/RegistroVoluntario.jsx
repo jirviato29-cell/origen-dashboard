@@ -57,7 +57,7 @@ const ASISTE = [
 
 const VACIO = {
   nombre: '', apodo: '', whatsapp: '', cumpleanos: '', correo: '',
-  ministerio_ids: [], asiste_desde: '', es_menor: false,
+  asiste_desde: '', bautizado: null, iglesia_bautizo: '', es_menor: false,
   tutor_nombre: '', tutor_whatsapp: '', comentario: '', sitio_web: '',
 };
 
@@ -87,15 +87,6 @@ export default function RegistroVoluntario() {
     setForm(f => ({ ...f, [campo]: e.target.value.replace(/\D/g, '').slice(0, 10) }));
     setError('');
   };
-  const toggleMinisterio = (id) => {
-    setForm(f => {
-      const ya = f.ministerio_ids.includes(id);
-      if (ya) return { ...f, ministerio_ids: f.ministerio_ids.filter(x => x !== id) };
-      if (f.ministerio_ids.length >= 3) return f;
-      return { ...f, ministerio_ids: [...f.ministerio_ids, id] };
-    });
-  };
-
   const completo = form.nombre.trim() && form.apodo.trim() && form.whatsapp.length === 10
     && (!form.es_menor || (form.tutor_nombre.trim() && form.tutor_whatsapp.length === 10));
 
@@ -173,32 +164,32 @@ export default function RegistroVoluntario() {
                 <input id="rv-cumple" type="date" className="rv-input" value={form.cumpleanos} onChange={set('cumpleanos')} />
               </div>
 
-              {info.ministerios.length > 0 && (
-                <div className="rv-field">
-                  <span className="rv-label">¿Dónde te gustaría servir?</span>
-                  <span className="rv-hint">Escoge hasta 3. Si no sabes, déjalo así.</span>
-                  <div className="rv-chips">
-                    {info.ministerios.map(m => {
-                      const on = form.ministerio_ids.includes(Number(m.id));
-                      return (
-                        <button type="button" key={m.id} className={`rv-chip${on ? ' on' : ''}`}
-                          aria-pressed={on}
-                          disabled={!on && form.ministerio_ids.length >= 3}
-                          onClick={() => toggleMinisterio(Number(m.id))}>
-                          {m.nombre}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
               <div className="rv-field">
                 <label className="rv-label" htmlFor="rv-asiste">¿Cuánto tiempo llevas en Origen?</label>
                 <select id="rv-asiste" className="rv-select" value={form.asiste_desde} onChange={set('asiste_desde')}>
                   <option value="">Escoge una opción</option>
                   {ASISTE.map(a => <option key={a.v} value={a.v}>{a.t}</option>)}
                 </select>
+              </div>
+
+              <div className="rv-field">
+                <span className="rv-label">¿Estás bautizado?</span>
+                <div className="rv-chips">
+                  {[{ v: true, t: 'Sí' }, { v: false, t: 'Todavía no' }].map(o => (
+                    <button type="button" key={o.t} className={`rv-chip${form.bautizado === o.v ? ' on' : ''}`}
+                      aria-pressed={form.bautizado === o.v}
+                      onClick={() => setForm(f => ({ ...f, bautizado: f.bautizado === o.v ? null : o.v }))}>
+                      {o.t}
+                    </button>
+                  ))}
+                </div>
+                {form.bautizado === true && (
+                  <div style={{ marginTop: 14 }}>
+                    <label className="rv-label" htmlFor="rv-iglesia">¿En qué iglesia te bautizaste?</label>
+                    <input id="rv-iglesia" className="rv-input" value={form.iglesia_bautizo} onChange={set('iglesia_bautizo')}
+                      maxLength={120} placeholder="Por ejemplo: Origen" />
+                  </div>
+                )}
               </div>
 
               <div className="rv-field">

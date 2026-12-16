@@ -69,7 +69,7 @@ router.get('/', async (req, res) => {
     if (!ctx) return;
     const { rows } = await pool.query(
       `SELECT s.id, s.nombre, s.apodo, s.whatsapp, s.cumpleanos, s.correo,
-              s.asiste_desde, s.es_menor, s.tutor_nombre, s.tutor_whatsapp,
+              s.asiste_desde, s.bautizado, s.iglesia_bautizo, s.es_menor, s.tutor_nombre, s.tutor_whatsapp,
               s.comentario, s.created_at,
               coalesce((SELECT array_agg(m.nombre ORDER BY m.nombre)
                           FROM ministerios m WHERE m.id = ANY(s.ministerio_ids)), '{}') AS ministerios

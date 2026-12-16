@@ -85,6 +85,8 @@ router.post('/:campus', async (req, res) => {
   const comentario = texto(req.body?.comentario, 500) || null;
   const asiste   = ASISTE.includes(req.body?.asiste_desde) ? req.body.asiste_desde : null;
   const esMenor  = req.body?.es_menor === true;
+  const bautizado = typeof req.body?.bautizado === 'boolean' ? req.body.bautizado : null;
+  const iglesiaBautizo = bautizado ? (texto(req.body?.iglesia_bautizo, 120) || null) : null;
   const tutorNombre   = esMenor ? (texto(req.body?.tutor_nombre) || null) : null;
   const tutorWhatsapp = esMenor ? (soloDigitos(req.body?.tutor_whatsapp).slice(-10) || null) : null;
 
@@ -124,10 +126,10 @@ router.post('/:campus', async (req, res) => {
     await pool.query(
       `INSERT INTO solicitudes_voluntario
          (campus, nombre, apodo, whatsapp, cumpleanos, correo, ministerio_ids,
-          asiste_desde, es_menor, tutor_nombre, tutor_whatsapp, comentario)
-       VALUES ($1,$2,$3,$4,$5,$6,$7::bigint[],$8,$9,$10,$11,$12)`,
+          asiste_desde, bautizado, iglesia_bautizo, es_menor, tutor_nombre, tutor_whatsapp, comentario)
+       VALUES ($1,$2,$3,$4,$5,$6,$7::bigint[],$8,$9,$10,$11,$12,$13,$14)`,
       [campus, nombre, apodo, whatsapp, cumpleanos, correo, idsValidos,
-       asiste, esMenor, tutorNombre, tutorWhatsapp, comentario]
+       asiste, bautizado, iglesiaBautizo, esMenor, tutorNombre, tutorWhatsapp, comentario]
     );
     return res.status(201).json({ ok: true });
   } catch (err) {

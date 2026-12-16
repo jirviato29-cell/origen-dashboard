@@ -16,8 +16,10 @@ CREATE TABLE IF NOT EXISTS solicitudes_voluntario (
   whatsapp        text        NOT NULL,           -- 10 dígitos limpios
   cumpleanos      date,
   correo          text,
-  ministerio_ids  bigint[]    NOT NULL DEFAULT '{}', -- dónde le gustaría servir (hasta 3)
+  ministerio_ids  bigint[]    NOT NULL DEFAULT '{}', -- dónde le gustaría servir (hoy el formulario no lo pide)
   asiste_desde    text,                           -- 'nuevo' | 'menos_6m' | '6m_1a' | 'mas_1a'
+  bautizado       boolean,                        -- null = no contestó
+  iglesia_bautizo text,
   es_menor        boolean     NOT NULL DEFAULT false,
   tutor_nombre    text,
   tutor_whatsapp  text,
