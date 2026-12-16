@@ -40,6 +40,7 @@ import { LiderVoluntarios, LiderPosiciones, LiderProgramar, LiderTablero, LiderC
 import MiServicio from './pages/voluntario/MiServicio';
 import CalendarioIglesia from './pages/voluntario/CalendarioIglesia';
 import LoginVoluntario from './pages/voluntario/LoginVoluntario';
+import RegistroVoluntario from './pages/registro/RegistroVoluntario';
 import Configuracion from './pages/Configuracion';
 import MisAvisos from './pages/avisos/MisAvisos';
 import AvisoDetalle from './pages/avisos/AvisoDetalle';
@@ -89,6 +90,8 @@ function AppRoutes() {
     <Routes>
       <Route path="/"      element={role ? <Navigate to={`/${role}`} replace /> : <CampusPage />} />
       <Route path="/login" element={role ? <Navigate to={`/${role}`} replace /> : <LoginPage />} />
+      {/* Liga pública para que alguien nuevo se registre como voluntario. */}
+      <Route path="/registro/:campus" element={<RegistroVoluntario />} />
 
       {/* ── Administración ─────────────────────────────────────────────── */}
       <Route path="/administracion" element={

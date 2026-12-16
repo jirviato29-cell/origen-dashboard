@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { liderVoluntariosApi } from '../../services/api';
+import SolicitudesVoluntario from '../../components/SolicitudesVoluntario';
 
 // "Mis voluntarios": el líder da de alta voluntarios nuevos y el backend les
 // crea ficha + cuenta. La clave son los últimos 4 de su WhatsApp y se muestra
@@ -327,6 +328,8 @@ export default function MisVoluntarios() {
   return (
     <div>
       <style>{CSS}</style>
+
+      <SolicitudesVoluntario />
 
       <div className="mv-head">
         <div>
