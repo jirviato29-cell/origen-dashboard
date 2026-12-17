@@ -23,6 +23,14 @@ const CSS = `
 .rv-panel{background:#fff;border-radius:24px;padding:28px 22px;box-shadow:0 30px 80px rgba(0,0,0,.45);}
 .rv-title{font-size:30px;font-weight:800;letter-spacing:-.02em;color:${NAVY_900};margin:0;}
 .rv-sub{font-size:18px;line-height:1.45;color:#4F5A69;margin:8px 0 24px;}
+.rv-verso{margin:0 0 20px;padding:18px 18px 16px;border-radius:16px;background:${NAVY_950};color:#fff;border-left:6px solid ${ORANGE_500};}
+.rv-verso p{margin:0;font-size:20px;line-height:1.45;font-weight:600;}
+.rv-verso cite{display:block;margin-top:10px;font-style:normal;font-size:15px;font-weight:700;letter-spacing:.04em;color:${ORANGE_500};}
+.rv-pasos{margin:0 0 26px;padding:16px 18px;border-radius:16px;background:#F1F5FA;}
+.rv-pasos h2{margin:0 0 10px;font-size:19px;font-weight:800;color:${NAVY_900};}
+.rv-pasos ol{margin:0;padding-left:24px;}
+.rv-pasos li{font-size:17px;line-height:1.45;color:#33404F;margin-bottom:8px;}
+.rv-pasos li:last-child{margin-bottom:0;}
 .rv-field{margin-bottom:22px;}
 .rv-label{display:block;font-size:19px;font-weight:700;color:${NAVY_900};margin-bottom:6px;}
 .rv-hint{display:block;font-size:16px;font-weight:500;color:#4F5A69;margin-bottom:8px;}
@@ -138,6 +146,20 @@ export default function RegistroVoluntario() {
             <form onSubmit={enviar} noValidate>
               <h1 className="rv-title">Registro de voluntarios</h1>
               <p className="rv-sub">Llena tus datos para quedar registrado como voluntario de Origen. Solo toma un minuto.</p>
+
+              <blockquote className="rv-verso">
+                <p>“Porque ni aun el Hijo del Hombre vino esperando que todos le sirvieran, sino a servir a todos y a dar su vida como precio de rescate para la salvación de muchos.”</p>
+                <cite>Marcos 10:45 · TPT</cite>
+              </blockquote>
+
+              <div className="rv-pasos">
+                <h2>Cómo llenarlo</h2>
+                <ol>
+                  <li>Escribe tus datos con calma. Lo que dice “si quieres” lo puedes dejar vacío.</li>
+                  <li>Revisa bien tu WhatsApp: los últimos 4 números serán tu clave para entrar.</li>
+                  <li>Al final toca <b>Enviar mis datos</b>. Un líder te va a escribir por WhatsApp para darte la bienvenida.</li>
+                </ol>
+              </div>
 
               <div className="rv-field">
                 <label className="rv-label" htmlFor="rv-nombre">Tu nombre completo</label>
