@@ -136,8 +136,8 @@ export default function RegistroVoluntario() {
 
           {info && !listo && (
             <form onSubmit={enviar} noValidate>
-              <h1 className="rv-title">Quiero servir</h1>
-              <p className="rv-sub">Déjanos tus datos y un líder te va a contactar. Solo toma un minuto.</p>
+              <h1 className="rv-title">Registro de voluntarios</h1>
+              <p className="rv-sub">Llena tus datos para quedar registrado como voluntario de Origen. Solo toma un minuto.</p>
 
               <div className="rv-field">
                 <label className="rv-label" htmlFor="rv-nombre">Tu nombre completo</label>
