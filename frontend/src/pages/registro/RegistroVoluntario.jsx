@@ -137,15 +137,15 @@ export default function RegistroVoluntario() {
             <div className="rv-ok">
               <div className="rv-ok-icon">✓</div>
               <h1 className="rv-title">¡Gracias, {form.apodo.trim()}!</h1>
-              <p>Ya recibimos tus datos. Un líder te va a escribir por WhatsApp para darte la bienvenida y tu acceso.</p>
+              <p>Ya tenemos tus datos. Gracias por servir en Origen. Te vamos a mandar por WhatsApp tu acceso al portal de voluntarios.</p>
               <p>Tu clave para entrar será los <b>últimos 4 números de tu WhatsApp</b>.</p>
             </div>
           )}
 
           {info && !listo && (
             <form onSubmit={enviar} noValidate>
-              <h1 className="rv-title">Registro de voluntarios</h1>
-              <p className="rv-sub">Llena tus datos para quedar registrado como voluntario de Origen. Solo toma un minuto.</p>
+              <h1 className="rv-title">Censo de voluntarios</h1>
+              <p className="rv-sub">Si ya sirves en Origen, ayúdanos a tener tus datos al día. Solo toma un minuto.</p>
 
               <blockquote className="rv-verso">
                 <p>“Porque ni aun el Hijo del Hombre vino esperando que todos le sirvieran, sino a servir a todos y a dar su vida como precio de rescate para la salvación de muchos.”</p>
@@ -157,7 +157,7 @@ export default function RegistroVoluntario() {
                 <ol>
                   <li>Escribe tus datos con calma. Lo que dice “si quieres” lo puedes dejar vacío.</li>
                   <li>Revisa bien tu WhatsApp: los últimos 4 números serán tu clave para entrar.</li>
-                  <li>Al final toca <b>Enviar mis datos</b>. Un líder te va a escribir por WhatsApp para darte la bienvenida.</li>
+                  <li>Al final toca <b>Enviar mis datos</b>. Te vamos a mandar por WhatsApp tu acceso al portal.</li>
                 </ol>
               </div>
 
