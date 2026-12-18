@@ -65,7 +65,7 @@ const ASISTE = [
 
 const VACIO = {
   nombre: '', apodo: '', whatsapp: '', cumpleanos: '', correo: '',
-  asiste_desde: '', bautizado: null, iglesia_bautizo: '', es_menor: false,
+  ministerio_ids: [], asiste_desde: '', bautizado: null, iglesia_bautizo: '', es_menor: false,
   tutor_nombre: '', tutor_whatsapp: '', comentario: '', sitio_web: '',
 };
 
@@ -95,7 +95,18 @@ export default function RegistroVoluntario() {
     setForm(f => ({ ...f, [campo]: e.target.value.replace(/\D/g, '').slice(0, 10) }));
     setError('');
   };
+  const toggleMinisterio = (id) => {
+    setForm(f => {
+      const ya = f.ministerio_ids.includes(id);
+      if (ya) return { ...f, ministerio_ids: f.ministerio_ids.filter(x => x !== id) };
+      if (f.ministerio_ids.length >= 3) return f;
+      return { ...f, ministerio_ids: [...f.ministerio_ids, id] };
+    });
+    setError('');
+  };
+
   const completo = form.nombre.trim() && form.apodo.trim() && form.whatsapp.length === 10
+    && (!info?.ministerios?.length || form.ministerio_ids.length > 0)
     && (!form.es_menor || (form.tutor_nombre.trim() && form.tutor_whatsapp.length === 10));
 
   async function enviar(e) {
@@ -180,6 +191,26 @@ export default function RegistroVoluntario() {
                 <input id="rv-whats" className="rv-input" value={form.whatsapp} onChange={soloNumeros('whatsapp')}
                   inputMode="numeric" autoComplete="tel-national" placeholder="449 000 0000" />
               </div>
+
+              {info.ministerios.length > 0 && (
+                <div className="rv-field">
+                  <span className="rv-label">¿En qué ministerio sirves?</span>
+                  <span className="rv-hint">Toca los tuyos. Puedes escoger hasta 3.</span>
+                  <div className="rv-chips">
+                    {info.ministerios.map(m => {
+                      const on = form.ministerio_ids.includes(Number(m.id));
+                      return (
+                        <button type="button" key={m.id} className={`rv-chip${on ? ' on' : ''}`}
+                          aria-pressed={on}
+                          disabled={!on && form.ministerio_ids.length >= 3}
+                          onClick={() => toggleMinisterio(Number(m.id))}>
+                          {m.nombre}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div className="rv-field">
                 <label className="rv-label" htmlFor="rv-cumple">Tu cumpleaños <span className="rv-opt">(si quieres)</span></label>
