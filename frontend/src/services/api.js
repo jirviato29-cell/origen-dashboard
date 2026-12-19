@@ -358,3 +358,18 @@ export const usuariosApi              = realUsuariosApi;
 export const voluntariosApi           = realVoluntariosApi;
 export const visitantesApi            = realVisitantesApi;
 export const camposPersonalizadosApi  = realCamposPersonalizadosApi;
+
+// ─── Registro de voluntarios por liga (público, sin sesión) ──────────────────
+// Usa axios directo (no `http`) para no mandar token ni caer en el manejo de 401.
+const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+export const registroVoluntarioApi = {
+  info:    (campus)       => axios.get(`${apiBase}/registro-voluntario/${encodeURIComponent(campus)}`),
+  enviar:  (campus, data) => axios.post(`${apiBase}/registro-voluntario/${encodeURIComponent(campus)}`, data),
+};
+
+// ─── Solicitudes de registro (líder / stewardship) ───────────────────────────
+export const solicitudesVoluntarioApi = {
+  getAll:   ()            => http.get('/solicitudes-voluntario'),
+  aprobar:  (id, data={}) => http.post(`/solicitudes-voluntario/${id}/aprobar`, data),
+  rechazar: (id)          => http.post(`/solicitudes-voluntario/${id}/rechazar`),
+};

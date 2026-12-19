@@ -40,6 +40,8 @@ const pushRouter                 = require('./routes/push');
 const miPerfilRouter             = require('./routes/miPerfil');
 const avisosRouter               = require('./routes/avisos');
 const misAvisosRouter            = require('./routes/misAvisos');
+const registroVoluntarioRouter    = require('./routes/registroVoluntario');
+const solicitudesVoluntarioRouter = require('./routes/solicitudesVoluntario');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -53,6 +55,8 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok', app: 'Origen Dashb
 app.use('/api', authRouter);
 app.use('/api', authVoluntarioRouter);
 app.use('/api/campus', campusRouter);
+// Registro de voluntarios por liga (público): solo deja solicitudes pendientes.
+app.use('/api/registro-voluntario', registroVoluntarioRouter);
 
 // Notificaciones push: ruta protegida con su PROPIO middleware de JWT
 // (acepta cualquier rol autenticado). No depende de req.campus, por eso se
@@ -84,6 +88,9 @@ app.use('/api/equipos',     equiposRouter);
 app.use('/api/voluntarios', voluntariosRouter);
 // Protegido: el router exige token y rol de líder/staff (requireLider).
 app.use('/api/lider/voluntarios', liderVoluntariosRouter);
+// Protegido: líder de ministerio o stewardship/administración. Revisar y
+// aprobar las solicitudes que llegan por la liga de registro.
+app.use('/api/solicitudes-voluntario', solicitudesVoluntarioRouter);
 // Protegido: mismo requireLider. Catálogo de posiciones del ministerio (PASO 5).
 app.use('/api/lider/posiciones', liderPosicionesRouter);
 // Protegido: mismo requireLider. Programar servicio: fechas, detalle y asignar (PASO 5).
