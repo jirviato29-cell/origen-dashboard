@@ -263,6 +263,12 @@ export const voluntarioPuestosApi = {
   confirmar:     (asignacionId, estado) => http.post(`/voluntario/puestos/${asignacionId}/confirmar`, { estado }),
 };
 
+// ─── Avisos de servicio por WhatsApp (voluntario del token) ──────────────────
+export const voluntarioWhatsappApi = {
+  get:     () => http.get('/voluntario/whatsapp'),
+  guardar: (acepta, whatsapp) => http.put('/voluntario/whatsapp', { acepta, whatsapp }),
+};
+
 // ─── Notificaciones push (cualquier rol autenticado) ─────────────────────────
 // El backend liga la suscripción al usuario del token. `suscribir` recibe el
 // objeto PushSubscription serializado ({ endpoint, keys }).

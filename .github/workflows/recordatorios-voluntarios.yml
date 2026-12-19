@@ -1,0 +1,29 @@
+# Dispara el recordatorio semanal de voluntarios por WhatsApp.
+# No manda nada por sí solo: el servidor solo envía si en Render está
+# WA_ENVIO_ACTIVO=1. Necesita dos secretos del repositorio:
+#   ORIGEN_API_URL     → dirección del servidor en Render (https://...onrender.com)
+#   RECORDATORIOS_KEY  → la misma llave que en Render
+name: Recordatorio semanal de voluntarios
+on:
+  schedule:
+    - cron: '0 0 * * 6'    # viernes 6:00 pm (hora de Aguascalientes)
+    - cron: '0 18 * * 6'   # sábado 12:00 pm, recordatorio a quien no ha confirmado
+  workflow_dispatch:
+    inputs:
+      ronda:
+        description: 'primera o recordatorio'
+        default: 'primera'
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar al servidor
+        env:
+          URL: ${{ secrets.ORIGEN_API_URL }}
+          KEY: ${{ secrets.RECORDATORIOS_KEY }}
+          RONDA: ${{ github.event.inputs.ronda || (github.event.schedule == '0 18 * * 6' && 'recordatorio' || 'primera') }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Faltan secretos; no se hace nada"; exit 0; fi
+          curl -sS --fail-with-body -X POST "$URL/api/recordatorios/semanal" \
+            -H "content-type: application/json" -H "x-recordatorios-key: $KEY" \
+            -d "{\"ronda\":\"$RONDA\"}"
