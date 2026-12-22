@@ -89,15 +89,23 @@ export const CSS = `
 .ms-nt-x:focus{outline:none;border-color:${NAVY};}
 .ms-nota{font-size:17px;color:${GRIS};line-height:1.4;background:#F5F7FA;border-radius:12px;padding:10px 12px;}
 .ms-nota b{color:${NAVY};}
-/* Meses arriba y fechas del mes */
-.ag-meses{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;}
-.ag-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.ag-nav-t{font-size:24px;font-weight:800;text-transform:capitalize;text-align:center;flex:1;}
-.ag-res{display:flex;gap:8px;flex-wrap:wrap;}
-.ag-res span{font-size:16px;font-weight:700;border-radius:999px;padding:6px 14px;}
-.ag-info{background:#fff;border:1.5px dashed #CBD2DC;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
-.ag-info .t{font-size:16px;color:${GRIS};margin-top:2px;}
-.ag-pasado{opacity:.55;}
+/* Mi agenda compacta: pastillas de meses y renglones */
+.ag-meses{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;}
+.ag-meses::-webkit-scrollbar{display:none;}
+.ag-res{font-size:15px;color:${GRIS};font-weight:600;}
+.ag-res b{font-weight:800;}
+.ag-lista{background:#fff;border:1.5px solid #E2E6EC;border-radius:18px;overflow:hidden;}
+.ag-r{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #EEF1F5;}
+.ag-r:first-child{border-top:none;}
+.ag-r-f{width:46px;flex-shrink:0;text-align:center;line-height:1.05;}
+.ag-r-f .d{display:block;font-size:13px;font-weight:700;color:${GRIS};}
+.ag-r-f .n{display:block;font-size:24px;font-weight:800;color:${NAVY};}
+.ag-r-t{flex:1;min-width:0;}
+.ag-r-n{font-size:17px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;}
+.ag-r-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.ag-r-s{font-size:15px;font-weight:600;margin-top:2px;}
+.ag-r-nota{font-size:14px;color:${GRIS};margin-top:3px;font-style:italic;overflow-wrap:anywhere;}
+.ag-r-b{display:flex;gap:8px;flex-shrink:0;}
 @keyframes msFade{from{opacity:0}to{opacity:1}}
 @keyframes msPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes msDraw{to{stroke-dashoffset:0}}

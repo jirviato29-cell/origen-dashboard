@@ -33,7 +33,6 @@ export default function MiAgenda() {
   }, []);
   const puestoDe = (it) => puestos.find(p => p.fecha === it.fecha && (p.evento_id ?? null) === (it.evento_id ?? null)) || null;
 
-  const [cambiando, setCambiando] = useState({});
   const [gracias, setGracias] = useState(null);
   const [pidiendoNota, setPidiendoNota] = useState(null);
 
@@ -72,7 +71,6 @@ export default function MiAgenda() {
       refrescarInvitaciones();
     }
     if (ok) {
-      setCambiando(c => { const n = { ...c }; delete n[claveItem(it)]; return n; });
       setGracias(si ? 'si' : 'no');
     }
   }
@@ -90,29 +88,22 @@ export default function MiAgenda() {
   const nNo = futuros.filter(d => respuestaDe(d) === 'no').length;
   const nFalta = futuros.filter(d => !respuestaDe(d) && !d.bloqueado).length;
 
-  const irA = (mes) => { const n = difMeses(disp.mes, mes); if (n) { setCambiando({}); disp.irAMes(n); } };
+  const irA = (mes) => { const n = difMeses(disp.mes, mes); if (n) disp.irAMes(n); };
   const error = disp.error || errPuesto;
 
-  const renderFila = (it) => {
-    const clave = claveItem(it);
-    const r = respuestaDe(it);
-    return (
-      <FilaFecha
-        key={clave}
-        it={it}
-        hoy={hoy}
-        puesto={puestoDe(it)}
-        respuesta={r}
-        nota={notaDe(it)}
-        abierto={!it.bloqueado && (r == null || cambiando[clave])}
-        ocupado={ocupado(it)}
-        color={tipoColor[it.tipo_evento] || it.tipo_color}
-        onSi={() => responder(it, true)}
-        onNo={() => setPidiendoNota(it)}
-        onCambiar={() => setCambiando(c => ({ ...c, [clave]: true }))}
-      />
-    );
-  };
+  const renderFila = (it) => (
+    <FilaFecha
+      key={claveItem(it)}
+      it={it}
+      puesto={puestoDe(it)}
+      respuesta={respuestaDe(it)}
+      nota={notaDe(it)}
+      ocupado={ocupado(it)}
+      color={tipoColor[it.tipo_evento] || it.tipo_color}
+      onSi={() => responder(it, true)}
+      onNo={() => setPidiendoNota(it)}
+    />
+  );
 
   return (
     <>
@@ -127,9 +118,8 @@ export default function MiAgenda() {
 
         {!disp.cargando && futuros.length > 0 && (
           <div className="ag-res">
-            <span style={{ background: '#E6F5EC', color: VERDE }}>{nSi} sí puedo</span>
-            <span style={{ background: '#FCEBEA', color: ROJO }}>{nNo} no puedo</span>
-            {nFalta > 0 && <span style={{ background: '#EEF1F5', color: NAVY }}>{nFalta} sin contestar</span>}
+            <b style={{ color: VERDE }}>{nSi} sí</b> · <b style={{ color: ROJO }}>{nNo} no</b>
+            {nFalta > 0 && <> · <b style={{ color: NAVY }}>{nFalta} por contestar</b></>}
           </div>
         )}
 
@@ -138,9 +128,9 @@ export default function MiAgenda() {
         {disp.cargando ? (
           <div className="ms-cargando">Cargando…</div>
         ) : items.length === 0 ? (
-          <div className="ms-vacio">Ya no quedan fechas en este mes. Toca el siguiente mes arriba.</div>
+          <div className="ms-vacio">Ya no quedan fechas en este mes. Toca otro mes arriba.</div>
         ) : (
-          <div className="ms-list">{items.map(renderFila)}</div>
+          <div className="ag-lista">{items.map(renderFila)}</div>
         )}
       </div>
 
