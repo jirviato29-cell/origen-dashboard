@@ -16,6 +16,15 @@ const TABS = [
   { to: '/voluntario/configuracion', label: 'Mi cuenta',   icon: I.settings },
 ];
 
+// Barra del líder de ministerio en el teléfono: lo que usa cada semana.
+// Posiciones, calendario y su cuenta siguen en el menú de tres rayas.
+const TABS_LIDER = [
+  { to: '/lider_ministerio/programar',   label: 'Programar',  icon: I.calendar },
+  { to: '/lider_ministerio/tablero',     label: 'Equipo',     icon: I.dashboard },
+  { to: '/lider_ministerio/voluntarios', label: 'Voluntarios', icon: I.users },
+  { to: '/avisos',                       label: 'Avisos',     icon: I.bell, badge: 'avisos' },
+];
+
 const CSS = `
 .nvm{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid #E2E6EC;box-shadow:0 -6px 20px rgba(11,26,47,.08);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));font-family:"DM Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}
 .nvm a{flex:1;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;color:#4F5A69;text-decoration:none;font-size:16px;font-weight:700;position:relative;}
@@ -26,7 +35,7 @@ const CSS = `
 @media(min-width:1024px){.nvm,.nvm-pad{display:none;}}
 `;
 
-export default function NavVoluntarioMovil() {
+export default function NavVoluntarioMovil({ tabs = TABS, label = 'Menú del voluntario' }) {
   const { noLeidos = 0 } = useMisAvisos(true) || {};
   const { nuevos: porContestar = 0 } = useInvitacionesPendientes(true) || {};
   const numero = (b) => (b === 'avisos' ? noLeidos : b === 'agenda' ? porContestar : 0);
@@ -34,8 +43,8 @@ export default function NavVoluntarioMovil() {
     <>
       <style>{CSS}</style>
       <div className="nvm-pad" aria-hidden="true" />
-      <nav className="nvm" aria-label="Menú del voluntario">
-        {TABS.map(t => (
+      <nav className="nvm" aria-label={label}>
+        {tabs.map(t => (
           <NavLink key={t.to} to={t.to}>
             <t.icon size={26} />
             {t.label}
@@ -45,4 +54,9 @@ export default function NavVoluntarioMovil() {
       </nav>
     </>
   );
+}
+
+// Misma barra, con las pestañas del líder de ministerio.
+export function NavLiderMovil() {
+  return <NavVoluntarioMovil tabs={TABS_LIDER} label="Menú del líder" />;
 }

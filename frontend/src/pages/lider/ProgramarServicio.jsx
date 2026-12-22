@@ -187,13 +187,6 @@ export default function ProgramarServicio() {
     <div>
       <style>{CSS}</style>
 
-      <div className="prg-head">
-        <h2 className="prg-h2">Programar servicio</h2>
-        <div className="prg-h2-note">
-          Elige una fecha y asígnale a cada colaborador su posición.
-        </div>
-      </div>
-
       {sinPosiciones && (
         <div className="prg-warn">
           Primero crea las posiciones de tu ministerio en la pestaña{' '}

@@ -218,13 +218,6 @@ export default function PosicionesMinisterio() {
     <div>
       <style>{CSS}</style>
 
-      <div className="pos-head">
-        <h2 className="pos-h2">Posiciones de mi ministerio</h2>
-        <div className="pos-h2-note">
-          Defínelas una vez (ej. Puerta principal, Recibidor) para luego asignarlas a tu equipo.
-        </div>
-      </div>
-
       {error && <div className="pos-error">{error}</div>}
 
       <div className="pos-form">
