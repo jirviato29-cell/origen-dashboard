@@ -61,6 +61,7 @@ const ROUTE_INFO = {
   '/lider_ministerio/configuracion':    { section: 'Ministerio',         title: 'Configuración' },
   '/voluntario':                        { section: 'Voluntario',         title: 'Mi servicio' },
   '/voluntario/servicio':               { section: 'Voluntario',         title: 'Mi servicio' },
+  '/voluntario/agenda':                 { section: 'Voluntario',         title: 'Mi agenda' },
   '/voluntario/calendario':             { section: 'Voluntario',         title: 'Calendario de la iglesia' },
   '/voluntario/configuracion':          { section: 'Voluntario',         title: 'Mi cuenta' },
   '/avisos':                            { section: 'Avisos',             title: 'Avisos' },
