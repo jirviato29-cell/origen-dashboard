@@ -92,6 +92,8 @@ export const CSS = `
 /* Mi agenda compacta: pastillas de meses y renglones */
 .ag-meses{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;}
 .ag-meses::-webkit-scrollbar{display:none;}
+.ag-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.ag-cab h3{font-size:20px;font-weight:800;margin:0;}
 .ag-res{font-size:15px;color:${GRIS};font-weight:600;}
 .ag-res b{font-weight:800;}
 .ag-lista{background:#fff;border:1.5px solid #E2E6EC;border-radius:18px;overflow:hidden;}
@@ -102,6 +104,7 @@ export const CSS = `
 .ag-r-f .n{display:block;font-size:24px;font-weight:800;color:${NAVY};}
 .ag-r-t{flex:1;min-width:0;}
 .ag-r-n{font-size:17px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;}
+.ag-r-n.dom{font-weight:600;color:#3A4656;}
 .ag-r-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 .ag-r-s{font-size:15px;font-weight:600;margin-top:2px;}
 .ag-r-nota{font-size:14px;color:${GRIS};margin-top:3px;font-style:italic;overflow-wrap:anywhere;}

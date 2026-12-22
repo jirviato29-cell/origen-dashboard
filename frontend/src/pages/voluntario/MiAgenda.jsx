@@ -110,18 +110,17 @@ export default function MiAgenda() {
       <div className="ms">
         <style>{CSS}</style>
 
-        <div className="ms-hola-s" style={{ marginTop: 0 }}>
-          Marca los domingos y eventos que sí puedes.
-        </div>
-
         <SelectorMes meses={meses} mes={disp.mes} onChange={irA} />
 
-        {!disp.cargando && futuros.length > 0 && (
-          <div className="ag-res">
-            <b style={{ color: VERDE }}>{nSi} sí</b> · <b style={{ color: ROJO }}>{nNo} no</b>
-            {nFalta > 0 && <> · <b style={{ color: NAVY }}>{nFalta} por contestar</b></>}
-          </div>
-        )}
+        <div className="ag-cab">
+          <h3>¿Puedes servir estos días?</h3>
+          {!disp.cargando && futuros.length > 0 && (
+            <div className="ag-res">
+              <b style={{ color: VERDE }}>{nSi} sí</b> · <b style={{ color: ROJO }}>{nNo} no</b>
+              {nFalta > 0 && <> · <b style={{ color: NAVY }}>{nFalta} por contestar</b></>}
+            </div>
+          )}
+        </div>
 
         {error && <div className="ms-err">{error}</div>}
 
