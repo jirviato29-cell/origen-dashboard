@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import AvisoDestacado from '../../components/AvisoDestacado';
 import { I } from '../../components/Icons';
 import { useAuth } from '../../context/AuthContext';
 import { useTiposEvento } from '../../context/TiposEventoContext';
@@ -167,7 +166,6 @@ export default function MiServicio() {
 
   return (
     <>
-      <AvisoDestacado />
       <div className="ms">
         <style>{CSS}</style>
 
