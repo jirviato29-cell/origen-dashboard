@@ -6,9 +6,9 @@ import { useTiposEvento } from '../../context/TiposEventoContext';
 import { voluntarioPuestosApi } from '../../services/api';
 import useDisponibilidadMes, { claveItem, mesDeHoy, sumaMes } from '../../hooks/useDisponibilidadMes';
 import {
-  VERDE, ROJO, GRIS, DIAS_CORTO, dow, fechaTexto, cuandoEs, nombreDe, primerNombre, CSS,
+  VERDE, ROJO, NAVY, fechaTexto, cuandoEs, nombreDe, primerNombre, CSS, docesMeses, difMeses,
 } from './servicioComun';
-import { BotonRespuesta, BotonCambiar, Gracias, PreguntaNota, NotaGuardada } from './ServicioPiezas';
+import { BotonRespuesta, BotonCambiar, Gracias, PreguntaNota, SelectorMes, FilaFecha } from './ServicioPiezas';
 import { refrescarInvitaciones } from '../../hooks/useInvitacionesPendientes';
 import { marcarPuestosVistos, invalidarPuestosNuevos } from '../../hooks/usePuestosNuevos';
 
@@ -16,8 +16,8 @@ import { marcarPuestosVistos, invalidarPuestosNuevos } from '../../hooks/usePues
 // que antes estaba en Mi calendario, Invitaciones y Mis puestos:
 //   1. Este domingo: ¿puedes servir? (o el puesto que te asignaron) con dos
 //      botones grandes.
-//   2. Las siguientes fechas donde puedes servir, cada una con Sí / No.
-//   3. Lo que viene en la iglesia (solo para ver).
+//   2. Los meses arriba: toca uno y salen sus domingos y eventos, cada uno con
+//      Sí / No (los eventos que no son de su servicio, solo para que los sepa).
 // Pensada para adultos mayores en el teléfono: nada por debajo de 16px, botones
 // de 56 a 64px, el estado siempre con ícono + palabra (nunca solo color), y una
 // palomita grande de "¡Gracias!" al contestar. Los colores y la fuente de los
@@ -32,7 +32,23 @@ export default function MiServicio() {
   const mesB = sumaMes(mesA, 1);
   const dispA = useDisponibilidadMes(mesA);
   const dispB = useDisponibilidadMes(mesB);
-  const dispDe = (iso) => (iso.slice(0, 7) === mesA ? dispA : dispB);
+  // El mes que eligió arriba. Este mes y el siguiente usan las instancias de
+  // arriba (así la tarjeta grande y la lista nunca se contradicen); cualquier
+  // otro mes usa una tercera instancia.
+  const meses = useMemo(() => docesMeses(mesA), [mesA]);
+  const [mesSel, setMesSel] = useState(mesA);
+  const dispOtro = useDisponibilidadMes(sumaMes(mesA, 2));
+  const dispDeMes = (mes) => (mes === mesA ? dispA : mes === mesB ? dispB : dispOtro);
+  const dispDe = (iso) => dispDeMes(iso.slice(0, 7));
+  const elegirMes = (mes) => {
+    setCambiando({});
+    setMesSel(mes);
+    if (mes !== mesA && mes !== mesB) {
+      const n = difMeses(dispOtro.mes, mes);
+      if (n) dispOtro.irAMes(n);
+    }
+  };
+  const dispSel = dispDeMes(mesSel);
   const hoy = dispA.hoyISO || dispB.hoyISO;
 
   // Puestos asignados por el líder (confirmar / no puedo).
@@ -61,15 +77,12 @@ export default function MiServicio() {
   }, [dispA.dias, dispB.dias, hoy]);
 
   const esteDomingo = fechas.find(d => d.tipo === 'domingo') || null;
-  const siguientes = fechas.filter(d => d !== esteDomingo).slice(0, 8);
 
-  // Lo que viene en la iglesia: eventos (todos, no solo los de servicio).
-  const proximos = useMemo(() => (
-    [...dispA.dias, ...dispB.dias]
-      .filter(d => d.tipo === 'evento' && (!hoy || d.fecha >= hoy))
-      .sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0))
-      .slice(0, 5)
-  ), [dispA.dias, dispB.dias, hoy]);
+  // Todo lo del mes elegido, menos el domingo que ya sale en la tarjeta grande.
+  const delMes = useMemo(() => [...dispSel.dias]
+    .filter(d => !esteDomingo || claveItem(d) !== claveItem(esteDomingo))
+    .sort((a, b) => (a.fecha === b.fecha ? (a.tipo === 'domingo' ? -1 : 1) : a.fecha < b.fecha ? -1 : 1)),
+  [dispSel.dias, esteDomingo]);
 
   // Respuesta de una fecha: 'si' | 'no' | null (el puesto manda si existe).
   const respuestaDe = (it) => {
@@ -77,7 +90,10 @@ export default function MiServicio() {
     if (p) return p.estado_confirmacion === 'confirmado' ? 'si' : p.estado_confirmacion === 'rechazado' ? 'no' : null;
     return it.estado === 'disponible' ? 'si' : it.estado === 'no_disponible' ? 'no' : null;
   };
-  const contestadas = fechas.filter(it => respuestaDe(it)).length;
+  const futurosMes = [...dispSel.dias].filter(d => (!hoy || d.fecha >= hoy) && (d.tipo === 'domingo' || d.puede_marcar));
+  const nSi = futurosMes.filter(d => respuestaDe(d) === 'si').length;
+  const nNo = futurosMes.filter(d => respuestaDe(d) === 'no').length;
+  const nFalta = futurosMes.filter(d => !respuestaDe(d) && !d.bloqueado).length;
 
   async function responder(it, si, nota = '') {
     const p = puestoDe(it);
@@ -115,7 +131,7 @@ export default function MiServicio() {
   };
 
   const cargando = dispA.cargando && dispB.cargando;
-  const error = dispA.error || dispB.error || errPuesto;
+  const error = dispA.error || dispB.error || (dispSel === dispOtro ? dispOtro.error : '') || errPuesto;
 
   // ── Tarjeta grande de "este domingo" ──────────────────────────────────────
   function renderHero() {
@@ -177,81 +193,55 @@ export default function MiServicio() {
         {error && <div className="ms-err">{error}</div>}
         {cargando ? <div className="ms-cargando">Cargando…</div> : renderHero()}
 
-        {!cargando && siguientes.length > 0 && (
-          <section>
-            <h3 className="ms-sec-t">Siguientes fechas</h3>
-            <p className="ms-sec-s">Dinos si puedes servir. Puedes cambiar tu respuesta hasta un día antes.</p>
-            {fechas.length > 0 && (
-              <div className="ms-cuenta" style={{ marginBottom: 14 }}>
-                Ya contestaste {contestadas} de {fechas.length} fechas
+        {!cargando && (
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div>
+              <h3 className="ms-sec-t">Tus fechas</h3>
+              <p className="ms-sec-s" style={{ margin: 0 }}>Toca un mes y dinos si puedes servir. Puedes cambiar tu respuesta hasta un día antes.</p>
+            </div>
+            <SelectorMes meses={meses} mes={mesSel} onChange={elegirMes} />
+            {!dispSel.cargando && futurosMes.length > 0 && (
+              <div className="ag-res">
+                <span style={{ background: '#E6F5EC', color: VERDE }}>{nSi} sí puedo</span>
+                <span style={{ background: '#FCEBEA', color: ROJO }}>{nNo} no puedo</span>
+                {nFalta > 0 && <span style={{ background: '#EEF1F5', color: NAVY }}>{nFalta} sin contestar</span>}
               </div>
             )}
-            <div className="ms-list">
-              {siguientes.map(it => {
-                const p = puestoDe(it);
-                const r = respuestaDe(it);
-                const clave = claveItem(it);
-                const abierto = !it.bloqueado && (r == null || cambiando[clave]);
-                return (
-                  <div className="ms-row" key={clave}>
-                    <div className="ms-row-top">
-                      <div className="ms-chip">
-                        <span className="d">{DIAS_CORTO[dow(it.fecha)]}</span>
-                        <span className="n">{Number(it.fecha.slice(8, 10))}</span>
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="ms-row-n">{nombreDe(it)}</div>
-                        <div className="ms-row-m">
-                          {fechaTexto(it.fecha)}{p ? ` · Tu lugar: ${p.posicion}` : ''}
-                        </div>
-                      </div>
-                    </div>
-                    {abierto ? (
-                      <div className="ms-btns" style={{ marginTop: 0 }}>
-                        <BotonRespuesta si alto={56} onClick={() => responder(it, true)} disabled={ocupado(it)} />
-                        <BotonRespuesta si={false} alto={56} onClick={() => setPidiendoNota(it)} disabled={ocupado(it)} />
-                      </div>
-                    ) : (
-                      <div className="ms-row-e">
-                        {r === 'si' && <span className="s" style={{ color: VERDE }}><I.check size={24} /> Sí vas a servir</span>}
-                        {r === 'no' && <span className="s" style={{ color: ROJO }}><I.x size={24} /> No puedes</span>}
-                        {r == null && <span className="s" style={{ color: GRIS }}><I.clock size={22} /> Ya cerró</span>}
-                        {r && !it.bloqueado && <BotonCambiar onClick={() => setCambiando(c => ({ ...c, [clave]: true }))} />}
-                        {r === 'no' && notaDe(it) && <div style={{ flexBasis: '100%' }}><NotaGuardada nota={notaDe(it)} /></div>}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <Link to="/voluntario/agenda" className="ms-link">
-              <I.calendar size={22} /> Ver mi agenda de todo el año
-            </Link>
-          </section>
-        )}
-
-        {!cargando && (
-          <section>
-            <h3 className="ms-sec-t">Lo que viene en la iglesia</h3>
-            <div className="ms-prox">
-              {proximos.length === 0 ? (
-                <div className="ms-vacio">Por ahora no hay eventos especiales en el calendario.</div>
-              ) : proximos.map(ev => (
-                <div className="ms-prox-i" key={claveItem(ev)}>
-                  <span className="ms-prox-dot" style={{ background: tipoColor[ev.tipo_evento] || ev.tipo_color || '#FF6B2B' }} />
-                  <div style={{ minWidth: 0 }}>
-                    <div className="ms-prox-n">{ev.nombre}</div>
-                    <div className="ms-prox-f">{fechaTexto(ev.fecha)}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {dispSel.cargando ? (
+              <div className="ms-cargando">Cargando…</div>
+            ) : delMes.length === 0 ? (
+              <div className="ms-vacio">No hay más fechas en este mes.</div>
+            ) : (
+              <div className="ms-list">
+                {delMes.map((it) => {
+                  const clave = claveItem(it);
+                  const r = respuestaDe(it);
+                  return (
+                    <FilaFecha
+                      key={clave}
+                      it={it}
+                      hoy={hoy}
+                      puesto={puestoDe(it)}
+                      respuesta={r}
+                      nota={notaDe(it)}
+                      abierto={!it.bloqueado && (r == null || cambiando[clave])}
+                      ocupado={ocupado(it)}
+                      color={tipoColor[it.tipo_evento] || it.tipo_color}
+                      onSi={() => responder(it, true)}
+                      onNo={() => setPidiendoNota(it)}
+                      onCambiar={() => setCambiando(c => ({ ...c, [clave]: true }))}
+                    />
+                  );
+                })}
+              </div>
+            )}
             <Link to="/voluntario/calendario" className="ms-link">
               <I.calendar size={22} /> Ver el calendario de la iglesia
             </Link>
           </section>
         )}
       </div>
+
       {gracias && <Gracias tipo={gracias} onClose={() => setGracias(null)} />}
       {pidiendoNota && (
         <PreguntaNota

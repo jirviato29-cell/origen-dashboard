@@ -89,6 +89,15 @@ export const CSS = `
 .ms-nt-x:focus{outline:none;border-color:${NAVY};}
 .ms-nota{font-size:17px;color:${GRIS};line-height:1.4;background:#F5F7FA;border-radius:12px;padding:10px 12px;}
 .ms-nota b{color:${NAVY};}
+/* Meses arriba y fechas del mes */
+.ag-meses{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;}
+.ag-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ag-nav-t{font-size:24px;font-weight:800;text-transform:capitalize;text-align:center;flex:1;}
+.ag-res{display:flex;gap:8px;flex-wrap:wrap;}
+.ag-res span{font-size:16px;font-weight:700;border-radius:999px;padding:6px 14px;}
+.ag-info{background:#fff;border:1.5px dashed #CBD2DC;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+.ag-info .t{font-size:16px;color:${GRIS};margin-top:2px;}
+.ag-pasado{opacity:.55;}
 @keyframes msFade{from{opacity:0}to{opacity:1}}
 @keyframes msPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes msDraw{to{stroke-dashoffset:0}}
@@ -96,3 +105,15 @@ export const CSS = `
 @media(min-width:720px){.ms-hero{padding:30px 32px;}.ms-hero-f{font-size:34px;}}
 `;
 
+
+// Los 12 meses que se pueden ver, de este mes en adelante ('YYYY-MM').
+export const docesMeses = (desde) => Array.from({ length: 12 }, (_, i) => {
+  const [a, m] = desde.split('-').map(Number);
+  const d = new Date(Date.UTC(a, m - 1 + i, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+});
+export const difMeses = (de, a) => {
+  const [a1, m1] = de.split('-').map(Number);
+  const [a2, m2] = a.split('-').map(Number);
+  return (a2 - a1) * 12 + (m2 - m1);
+};
