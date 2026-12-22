@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { I } from '../../components/Icons';
 import {
-  FONT, NAVY, VERDE, ROJO, GRIS, MESES, DIAS_CORTO, dow, nombreDe,
+  FONT, NAVY, VERDE, ROJO, GRIS, MESES, DIAS_CORTO, dow,
 } from './servicioComun';
 
 // Botón grande Sí / No (estilos inline por la regla global de botones).
@@ -107,15 +107,14 @@ export function SelectorMes({ meses, mes, onChange }) {
     <div className="ag-meses" role="tablist" aria-label="Meses">
       {meses.map((m) => {
         const activo = m === mes;
-        const [a, n] = m.split('-').map(Number);
-        const otroAnio = a !== Number(meses[0].slice(0, 4));
+        const n = Number(m.slice(5, 7));
         return (
           <button key={m} type="button" role="tab" aria-selected={activo} onClick={() => onChange(m)} style={{
             flexShrink: 0, minHeight: 40, padding: '0 14px', borderRadius: 999, cursor: 'pointer',
             fontFamily: FONT, fontSize: 16, fontWeight: 700, textTransform: 'capitalize',
             background: activo ? NAVY : '#fff', color: activo ? '#fff' : NAVY,
             border: `1.5px solid ${activo ? NAVY : '#D5DAE1'}`,
-          }}>{MESES[n - 1].slice(0, 3)}{otroAnio && n === 1 ? ` ${String(a).slice(2)}` : ''}</button>
+          }}>{MESES[n - 1].slice(0, 3)}</button>
         );
       })}
     </div>
@@ -145,10 +144,13 @@ export function FilaFecha({ it, puesto, respuesta, nota, ocupado, color, onSi, o
   const marcable = it.tipo === 'domingo' || it.puede_marcar;
   const cerrado = it.bloqueado;
   const r = respuesta;
+  // La segunda línea solo sale cuando dice algo nuevo (nada de "¿Puedes?" en
+  // cada renglón: la pregunta va una sola vez arriba de la lista).
   const sub = !marcable ? 'Para que lo sepas'
     : puesto ? `Tu lugar: ${puesto.posicion}`
     : cerrado ? (r === 'si' ? 'Dijiste que sí · ya cerró' : r === 'no' ? 'Dijiste que no · ya cerró' : 'Ya cerró')
-    : r === 'si' ? 'Sí vas' : r === 'no' ? 'No puedes' : '¿Puedes?';
+    : r === 'si' ? 'Sí vas' : r === 'no' ? 'No puedes' : '';
+  const esDomingo = it.tipo === 'domingo';
   const subColor = !marcable || cerrado ? GRIS : r === 'si' ? VERDE : r === 'no' ? ROJO : GRIS;
   return (
     <div className="ag-r">
@@ -157,11 +159,11 @@ export function FilaFecha({ it, puesto, respuesta, nota, ocupado, color, onSi, o
         <span className="n">{Number(it.fecha.slice(8, 10))}</span>
       </div>
       <div className="ag-r-t">
-        <div className="ag-r-n">
-          {!marcable && <span className="ag-r-dot" style={{ background: color || '#FF6B2B' }} />}
-          {marcable ? nombreDe(it) : it.nombre}
+        <div className={`ag-r-n ${esDomingo ? 'dom' : ''}`}>
+          {!esDomingo && <span className="ag-r-dot" style={{ background: color || '#FF6B2B' }} />}
+          {esDomingo ? 'Servicio' : it.nombre}
         </div>
-        <div className="ag-r-s" style={{ color: subColor }}>{sub}</div>
+        {sub && <div className="ag-r-s" style={{ color: subColor }}>{sub}</div>}
         {r === 'no' && nota && <div className="ag-r-nota">“{nota}”</div>}
       </div>
       {marcable && (
