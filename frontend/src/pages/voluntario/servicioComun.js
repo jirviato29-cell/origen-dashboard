@@ -81,6 +81,8 @@ export const CSS = `
 /* "¿Nos dices por qué?" al decir que no */
 .ms-nt-b{background:#fff;border-radius:24px;padding:26px 22px;max-width:420px;width:100%;animation:msPop .3s cubic-bezier(.2,1.4,.4,1);}
 .ms-nt-t{font-size:24px;font-weight:800;color:${NAVY};line-height:1.25;}
+.ms-nt-o{display:flex;align-items:center;gap:10px;margin-top:14px;background:#FFF1E8;color:#B4461A;border-radius:14px;padding:12px 14px;font-size:19px;font-weight:800;line-height:1.3;}
+.ms-nt-o svg{flex-shrink:0;}
 .ms-nt-s{font-size:17px;color:${GRIS};margin-top:6px;line-height:1.4;}
 .ms-nt-f{font-size:16px;color:${GRIS};margin-top:4px;}
 .ms-nt-x{width:100%;min-height:110px;margin-top:14px;border:1.5px solid #CBD2DC;border-radius:14px;padding:12px 14px;font-family:${FONT};font-size:18px;color:${NAVY};resize:vertical;}

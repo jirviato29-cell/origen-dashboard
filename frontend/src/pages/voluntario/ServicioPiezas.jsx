@@ -59,17 +59,23 @@ export function PreguntaNota({ titulo, notaInicial = '', onGuardar, onCancelar, 
     border: `2px solid ${fuerte ? NAVY : '#CBD2DC'}`,
   });
   return (
-    <div className="ms-gr" role="dialog" aria-modal="true" aria-label="¿Nos dices por qué?">
+    <div className="ms-gr" role="dialog" aria-modal="true" aria-label="¿Nos cuentas por qué?">
       <div className="ms-nt-b">
-        <div className="ms-nt-t">¿Nos dices por qué?</div>
+        <div className="ms-nt-t">¿Nos cuentas por qué?</div>
         <div className="ms-nt-f">{titulo}</div>
-        <div className="ms-nt-s">Si quieres. Tu líder lo va a ver.</div>
+        <div className="ms-nt-o">
+          <I.heart size={22} />
+          <span>Nos gustaría orar por ti.</span>
+        </div>
+        <div className="ms-nt-s">
+          Es opcional. Puede ser un viaje, una visita o un evento especial. Tu líder lo va a leer.
+        </div>
         <textarea
           className="ms-nt-x"
           value={nota}
           maxLength={200}
           onChange={(e) => setNota(e.target.value)}
-          placeholder="Por ejemplo: salgo de viaje ese fin de semana"
+          placeholder="Por ejemplo: salgo de viaje con mi familia"
           autoFocus
         />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
