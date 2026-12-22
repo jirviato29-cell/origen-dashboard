@@ -113,7 +113,7 @@ export default function MiAgenda() {
         <SelectorMes meses={meses} mes={disp.mes} onChange={irA} />
 
         <div className="ag-cab">
-          <h3>¿Puedes servir estos días?</h3>
+          <h3>¿Contamos contigo?</h3>
           {!disp.cargando && futuros.length > 0 && (
             <div className="ag-res">
               <b style={{ color: VERDE }}>{nSi} sí</b> · <b style={{ color: ROJO }}>{nNo} no</b>
