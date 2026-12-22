@@ -1,15 +1,18 @@
 import { NavLink } from 'react-router-dom';
 import { I } from './Icons';
 import useMisAvisos from '../hooks/useMisAvisos';
+import useInvitacionesPendientes from '../hooks/useInvitacionesPendientes';
 
 // Barra de pestañas fija abajo, SOLO para el voluntario y SOLO en teléfono
 // (en computadora queda el menú lateral). Para adultos mayores es más fácil
 // tocar una pestaña grande con ícono y palabra que abrir el menú de tres rayas.
+// El calendario de la iglesia sigue en el menú de tres rayas; Mi agenda ya
+// muestra los eventos de cada mes.
 
 const TABS = [
   { to: '/voluntario/servicio',      label: 'Mi servicio', icon: I.home },
-  { to: '/voluntario/calendario',    label: 'Calendario',  icon: I.calendar },
-  { to: '/avisos',                   label: 'Avisos',      icon: I.bell, badge: true },
+  { to: '/voluntario/agenda',        label: 'Mi agenda',   icon: I.calendar, badge: 'agenda' },
+  { to: '/avisos',                   label: 'Avisos',      icon: I.bell, badge: 'avisos' },
   { to: '/voluntario/configuracion', label: 'Mi cuenta',   icon: I.settings },
 ];
 
@@ -25,6 +28,8 @@ const CSS = `
 
 export default function NavVoluntarioMovil() {
   const { noLeidos = 0 } = useMisAvisos(true) || {};
+  const { nuevos: porContestar = 0 } = useInvitacionesPendientes(true) || {};
+  const numero = (b) => (b === 'avisos' ? noLeidos : b === 'agenda' ? porContestar : 0);
   return (
     <>
       <style>{CSS}</style>
@@ -34,7 +39,7 @@ export default function NavVoluntarioMovil() {
           <NavLink key={t.to} to={t.to}>
             <t.icon size={26} />
             {t.label}
-            {t.badge && noLeidos > 0 && <span className="nvm-b">{noLeidos}</span>}
+            {t.badge && numero(t.badge) > 0 && <span className="nvm-b">{numero(t.badge)}</span>}
           </NavLink>
         ))}
       </nav>

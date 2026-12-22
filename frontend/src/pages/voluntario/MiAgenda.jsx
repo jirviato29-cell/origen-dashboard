@@ -77,13 +77,15 @@ export default function MiAgenda() {
     }
   }
 
-  // Lo del mes: domingos y eventos donde puede servir (con botones) y el resto
-  // de los eventos de la iglesia (solo para que lo sepa).
-  const items = useMemo(() => [...disp.dias].sort((a, b) => (
-    a.fecha === b.fecha ? (a.tipo === 'domingo' ? -1 : 1) : a.fecha < b.fecha ? -1 : 1
-  )), [disp.dias]);
+  // Lo del mes, de hoy en adelante (lo que ya pasó no se muestra): domingos y
+  // eventos donde puede servir (con botones) y el resto de los eventos de la
+  // iglesia (solo para que lo sepa).
+  const items = useMemo(() => [...disp.dias]
+    .filter(d => !hoy || d.fecha >= hoy)
+    .sort((a, b) => (a.fecha === b.fecha ? (a.tipo === 'domingo' ? -1 : 1) : a.fecha < b.fecha ? -1 : 1)),
+  [disp.dias, hoy]);
   const marcables = items.filter(d => d.tipo === 'domingo' || d.puede_marcar);
-  const futuros = marcables.filter(d => !hoy || d.fecha >= hoy);
+  const futuros = marcables;
   const nSi = futuros.filter(d => respuestaDe(d) === 'si').length;
   const nNo = futuros.filter(d => respuestaDe(d) === 'no').length;
   const nFalta = futuros.filter(d => !respuestaDe(d) && !d.bloqueado).length;
@@ -117,12 +119,8 @@ export default function MiAgenda() {
       <div className="ms">
         <style>{CSS}</style>
 
-        <div>
-          <h2 className="ms-hola">Mi agenda</h2>
-          <div className="ms-hola-s">
-            Todos los domingos y eventos del año. Marca desde ahora cuáles sí puedes y cuáles no.
-            Si no puedes, nos puedes decir por qué.
-          </div>
+        <div className="ms-hola-s" style={{ marginTop: 0 }}>
+          Marca los domingos y eventos que sí puedes.
         </div>
 
         <SelectorMes meses={meses} mes={disp.mes} onChange={irA} />
@@ -140,7 +138,7 @@ export default function MiAgenda() {
         {disp.cargando ? (
           <div className="ms-cargando">Cargando…</div>
         ) : items.length === 0 ? (
-          <div className="ms-vacio">No hay fechas en este mes.</div>
+          <div className="ms-vacio">Ya no quedan fechas en este mes. Toca el siguiente mes arriba.</div>
         ) : (
           <div className="ms-list">{items.map(renderFila)}</div>
         )}
