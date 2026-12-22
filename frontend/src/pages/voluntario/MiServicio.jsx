@@ -6,9 +6,9 @@ import { voluntarioPuestosApi, voluntarioDisponibilidadApi } from '../../service
 import { mesDeHoy, sumaMes } from '../../hooks/useDisponibilidadMes';
 import { marcarPuestosVistos, invalidarPuestosNuevos } from '../../hooks/usePuestosNuevos';
 import {
-  VERDE, ROJO, GRIS, DIAS_CORTO, dow, fechaTexto, cuandoEs, primerNombre, CSS,
+  VERDE, ROJO, GRIS, DIAS_CORTO, MESES, dow, fechaTexto, cuandoEs, primerNombre, CSS,
 } from './servicioComun';
-import { BotonRespuesta, BotonCambiar, Gracias, PreguntaNota, NotaGuardada } from './ServicioPiezas';
+import { BotonRedondo, Gracias, PreguntaNota } from './ServicioPiezas';
 
 // "Mi agenda" (antes "Mi servicio"): las fechas que el voluntario agendó (marcó ✓
 // en "Eventos de la iglesia") y donde va a participar, de hoy en adelante.
@@ -37,7 +37,6 @@ export default function MiServicio() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(null);
-  const [cambiando, setCambiando] = useState({});
   const [gracias, setGracias] = useState(null);
   const [pidiendoNota, setPidiendoNota] = useState(null);
 
@@ -74,7 +73,6 @@ export default function MiServicio() {
       setPuestos(ps => ps.map(x => x.asignacion_id === p.asignacion_id
         ? { ...x, estado_confirmacion: a.estado_confirmacion ?? estado, nota: a.nota ?? null } : x));
       invalidarPuestosNuevos();
-      setCambiando(c => { const n = { ...c }; delete n[p.asignacion_id]; return n; });
       setGracias(si ? 'si' : 'no');
     } catch (err) {
       setError(err.response?.data?.error || 'No se pudo guardar tu respuesta');
@@ -100,125 +98,59 @@ export default function MiServicio() {
   }
   const fechas = [...porClave.values()].sort((a, b) =>
     a.fecha === b.fecha ? ((a.evento_id == null) ? -1 : 1) : (a.fecha < b.fecha ? -1 : 1));
-  const proximo = fechas[0] || null;
-  const siguientes = fechas.slice(1);
 
-  function renderHero(f) {
-    if (!f.puesto) return renderHeroAgendada(f);
+  // Un renglón por fecha, igual que en Eventos: fecha chica, qué es y su estado.
+  // Si su líder ya le dio una posición, se ve ahí y la contesta con ✓ / ✕.
+  function renderFila(f, i) {
     const p = f.puesto;
-    const r = respuestaDe(p);
-    const abierto = !p.bloqueado && (r == null || cambiando[p.asignacion_id]);
-    const ocupado = enviando === p.asignacion_id;
+    const esDom = f.evento_id == null;
+    const r = p ? respuestaDe(p) : 'si';
+    const primero = i === 0;
+    const cuando = primero ? cuandoEs(hoy, f.fecha) : '';
+    let sub; let subColor;
+    if (p) {
+      const estado = r === 'si' ? 'Confirmaste' : r === 'no' ? 'No puedes' : p.bloqueado ? 'Ya cerró' : '¿Cuentan contigo?';
+      sub = [`Tu lugar: ${p.posicion || 'por confirmar'}`, estado].join(' · ');
+      subColor = r === 'si' ? VERDE : r === 'no' ? ROJO : GRIS;
+    } else {
+      sub = 'Agendado';
+      subColor = VERDE;
+    }
     return (
-      <div className="ms-hero">
-        <div className="ms-hero-eye">Tu próxima fecha</div>
-        <div className="ms-hero-f">{fechaTexto(p.fecha)}</div>
-        <span className="ms-hero-c">{cuandoEs(hoy, p.fecha)}</span>
-        <div className="ms-hero-p">
-          <div className="l">Tu lugar</div>
-          <div className="v">{p.posicion || 'Servicio'}</div>
-          <div className="m">{[p.ministerio, p.evento_id != null ? p.nombre : null].filter(Boolean).join(' · ')}</div>
+      <div className={`ag-r ${primero ? 'ag-r-prox' : ''}`} key={f.clave}>
+        <div className="ag-r-f">
+          <span className="d">{DIAS_CORTO[dow(f.fecha)]}</span>
+          <span className="n">{Number(f.fecha.slice(8, 10))}</span>
         </div>
-        {abierto ? (
-          <>
-            <div className="ms-hero-q">¿Cuentan contigo?</div>
-            <div className="ms-btns">
-              <BotonRespuesta si onClick={() => responder(p, true)} disabled={ocupado} />
-              <BotonRespuesta si={false} enOscuro onClick={() => setPidiendoNota(p)} disabled={ocupado} />
-            </div>
-          </>
-        ) : r ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-            <div className="ms-estado">
-              <span className="c" style={{ background: r === 'si' ? VERDE : 'rgba(255,255,255,.18)' }}>
-                {r === 'si' ? <I.check size={24} /> : <I.x size={24} />}
-              </span>
-              {r === 'si' ? 'Confirmaste que sí' : 'Dijiste que no puedes'}
-            </div>
-            {r === 'no' && p.nota && (
-              <div style={{ flexBasis: '100%', fontSize: 17, color: '#E4ECF6', lineHeight: 1.4 }}>Tu nota: {p.nota}</div>
-            )}
-            {!p.bloqueado && <BotonCambiar enOscuro onClick={() => setCambiando(c => ({ ...c, [p.asignacion_id]: true }))} />}
+        <div className="ag-r-t">
+          {primero && <div className="ag-r-prox-t">Próxima · {cuando}</div>}
+          <div className={`ag-r-n ${esDom ? 'dom' : ''}`}>
+            {!esDom && <span className="ag-r-dot" style={{ background: '#FF6B2B' }} />}
+            {esDom ? 'Servicio' : f.nombre}
+          </div>
+          <div className="ag-r-s" style={{ color: subColor }}>{sub}</div>
+          {p && r === 'no' && p.nota && <div className="ag-r-nota">“{p.nota}”</div>}
+        </div>
+        {p ? (
+          <div className="ag-r-b">
+            <BotonRedondo si lleno={r === 'si'} disabled={p.bloqueado || enviando === p.asignacion_id}
+              onClick={() => r !== 'si' && responder(p, true)} />
+            <BotonRedondo si={false} lleno={r === 'no'} disabled={p.bloqueado || enviando === p.asignacion_id}
+              onClick={() => setPidiendoNota(p)} />
           </div>
         ) : (
-          <div className="ms-cerrado">Ya no se puede contestar aquí. Si puedes ir, avísale a tu líder.</div>
+          <span className="ag-r-ok" aria-label="Agendado"><I.check size={22} /></span>
         )}
       </div>
     );
   }
 
-  function renderHeroAgendada(f) {
-    return (
-      <div className="ms-hero">
-        <div className="ms-hero-eye">Tu próxima fecha</div>
-        <div className="ms-hero-f">{fechaTexto(f.fecha)}</div>
-        <span className="ms-hero-c">{cuandoEs(hoy, f.fecha)}</span>
-        <div className="ms-hero-p">
-          <div className="l">Vas a participar en</div>
-          <div className="v">{f.nombre}</div>
-        </div>
-        <div className="ms-estado">
-          <span className="c" style={{ background: VERDE }}><I.check size={24} /></span>
-          Agendado
-        </div>
-      </div>
-    );
-  }
-
-  function renderFilaAgendada(f) {
-    return (
-      <div className="ms-row" key={f.clave}>
-        <div className="ms-row-top">
-          <div className="ms-chip">
-            <span className="d">{DIAS_CORTO[dow(f.fecha)]}</span>
-            <span className="n">{Number(f.fecha.slice(8, 10))}</span>
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div className="ms-row-n">{f.nombre}</div>
-            <div className="ms-row-m">{fechaTexto(f.fecha)}</div>
-          </div>
-        </div>
-        <div className="ms-row-e">
-          <span className="s" style={{ color: VERDE }}><I.check size={24} /> Agendado</span>
-        </div>
-      </div>
-    );
-  }
-
-  function renderFila(f) {
-    if (!f.puesto) return renderFilaAgendada(f);
-    const p = f.puesto;
-    const r = respuestaDe(p);
-    const abierto = !p.bloqueado && (r == null || cambiando[p.asignacion_id]);
-    const ocupado = enviando === p.asignacion_id;
-    return (
-      <div className="ms-row" key={f.clave}>
-        <div className="ms-row-top">
-          <div className="ms-chip">
-            <span className="d">{DIAS_CORTO[dow(p.fecha)]}</span>
-            <span className="n">{Number(p.fecha.slice(8, 10))}</span>
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div className="ms-row-n">{p.posicion || 'Servicio'}</div>
-            <div className="ms-row-m">{nombreServicio(p)} · {fechaTexto(p.fecha)}</div>
-          </div>
-        </div>
-        {abierto ? (
-          <div className="ms-btns" style={{ marginTop: 0 }}>
-            <BotonRespuesta si alto={56} onClick={() => responder(p, true)} disabled={ocupado} />
-            <BotonRespuesta si={false} alto={56} onClick={() => setPidiendoNota(p)} disabled={ocupado} />
-          </div>
-        ) : (
-          <div className="ms-row-e">
-            {r === 'si' && <span className="s" style={{ color: VERDE }}><I.check size={24} /> Confirmaste</span>}
-            {r === 'no' && <span className="s" style={{ color: ROJO }}><I.x size={24} /> No puedes</span>}
-            {r == null && <span className="s" style={{ color: GRIS }}><I.clock size={22} /> Ya cerró</span>}
-            {r && !p.bloqueado && <BotonCambiar onClick={() => setCambiando(c => ({ ...c, [p.asignacion_id]: true }))} />}
-            {r === 'no' && p.nota && <div style={{ flexBasis: '100%' }}><NotaGuardada nota={p.nota} /></div>}
-          </div>
-        )}
-      </div>
-    );
+  // Agrupadas por mes, con el nombre del mes arriba de cada grupo.
+  const porMes = [];
+  for (const f of fechas) {
+    const m = f.fecha.slice(0, 7);
+    const g = porMes[porMes.length - 1];
+    if (g && g.mes === m) g.fechas.push(f); else porMes.push({ mes: m, fechas: [f] });
   }
 
   return (
@@ -226,37 +158,37 @@ export default function MiServicio() {
       <div className="ms">
         <style>{CSS}</style>
 
-        <div>
-          <h2 className="ms-hola">Hola{primerNombre(userName) ? `, ${primerNombre(userName)}` : ''}</h2>
-          <div className="ms-hola-s">Aquí ves las fechas que agendaste para participar.</div>
+        <div className="ag-cab">
+          <h3>Fechas que agendaste</h3>
+          {!cargando && fechas.length > 0 && (
+            <div className="ag-res"><b style={{ color: VERDE }}>{fechas.length}</b> {fechas.length === 1 ? 'fecha' : 'fechas'}</div>
+          )}
         </div>
 
         {error && <div className="ms-err">{error}</div>}
 
         {cargando ? (
           <div className="ms-cargando">Cargando…</div>
-        ) : !proximo ? (
-          <div className="ms-row" style={{ gap: 14 }}>
+        ) : fechas.length === 0 ? (
+          <div className="ms-row" style={{ gap: 12 }}>
             <div className="ms-row-n">Todavía no tienes fechas agendadas</div>
             <div className="ms-sec-s" style={{ margin: 0 }}>
               Marca en Eventos de la iglesia los domingos y eventos donde sí puedes participar.
             </div>
             <Link to="/voluntario/agenda" className="ms-link" style={{ marginTop: 0 }}>
-              <I.clock size={22} /> Ir a Eventos de la iglesia
+              <I.calendar size={22} /> Ir a Eventos de la iglesia
             </Link>
           </div>
         ) : (
           <>
-            {renderHero(proximo)}
-            {siguientes.length > 0 && (
-              <section>
-                <h3 className="ms-sec-t">Tus siguientes fechas</h3>
-                <p className="ms-sec-s">Para cambiar una fecha, entra a Eventos de la iglesia hasta un día antes.</p>
-                <div className="ms-list">{siguientes.map(renderFila)}</div>
+            {porMes.map(g => (
+              <section key={g.mes} className="ag-grupo">
+                <div className="ag-mes-t">{MESES[Number(g.mes.slice(5, 7)) - 1]}</div>
+                <div className="ag-lista">{g.fechas.map(f => renderFila(f, fechas.indexOf(f)))}</div>
               </section>
-            )}
-            <Link to="/voluntario/agenda" className="ms-link">
-              <I.clock size={22} /> Agendar más fechas en Eventos de la iglesia
+            ))}
+            <Link to="/voluntario/agenda" className="ag-mas">
+              <I.calendar size={20} /> Agendar más fechas
             </Link>
           </>
         )}

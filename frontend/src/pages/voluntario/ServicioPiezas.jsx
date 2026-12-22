@@ -122,7 +122,7 @@ export function SelectorMes({ meses, mes, onChange }) {
 }
 
 // Botón redondo ✓ / ✕ de cada renglón. Lleno = su respuesta actual.
-function BotonRedondo({ si, lleno, onClick, disabled }) {
+export function BotonRedondo({ si, lleno, onClick, disabled }) {
   const color = si ? VERDE : ROJO;
   return (
     <button type="button" onClick={onClick} disabled={disabled}
