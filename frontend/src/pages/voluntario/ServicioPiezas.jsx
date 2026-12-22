@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { I } from '../../components/Icons';
 import {
-  FONT, NAVY, VERDE, ROJO, GRIS, MESES, DIAS_CORTO, dow, fechaTexto, nombreDe,
+  FONT, NAVY, VERDE, ROJO, GRIS, MESES, DIAS_CORTO, dow, nombreDe,
 } from './servicioComun';
 
 // Botón grande Sí / No (estilos inline por la regla global de botones).
@@ -100,93 +100,74 @@ export function NotaGuardada({ nota }) {
   return <div className="ms-nota"><b>Tu nota:</b> {nota}</div>;
 }
 
-// ── Meses arriba (Mi servicio y Mi agenda) ───────────────────────────────────
-// Fila de botones con los 12 meses, más flechas y el nombre del mes elegido.
+// ── Mi agenda compacta ───────────────────────────────────────────────────────
+// Pastillas de meses (sin flechas: las pastillas ya dicen el mes).
 export function SelectorMes({ meses, mes, onChange }) {
-  const idx = meses.indexOf(mes);
-  const flecha = (izq) => {
-    const destino = meses[idx + (izq ? -1 : 1)];
-    return (
-      <button type="button" onClick={() => destino && onChange(destino)} disabled={!destino}
-        aria-label={izq ? 'Mes anterior' : 'Mes siguiente'} style={{
-          width: 56, height: 56, borderRadius: 16, border: '1.5px solid #CBD2DC', background: '#fff',
-          color: NAVY, cursor: destino ? 'pointer' : 'default', opacity: destino ? 1 : 0.4,
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-        }}>
-        <span style={{ display: 'inline-flex', transform: izq ? 'rotate(180deg)' : 'none' }}><I.chevR size={26} /></span>
-      </button>
-    );
-  };
   return (
-    <>
-      <div className="ag-meses" role="tablist" aria-label="Meses">
-        {meses.map((m) => {
-          const activo = m === mes;
-          return (
-            <button key={m} type="button" role="tab" aria-selected={activo} onClick={() => onChange(m)} style={{
-              flexShrink: 0, minHeight: 48, padding: '0 16px', borderRadius: 999, cursor: 'pointer',
-              fontFamily: FONT, fontSize: 17, fontWeight: 700, textTransform: 'capitalize',
-              background: activo ? NAVY : '#fff', color: activo ? '#fff' : NAVY,
-              border: `1.5px solid ${activo ? NAVY : '#CBD2DC'}`,
-            }}>{MESES[Number(m.slice(5, 7)) - 1].slice(0, 3)}</button>
-          );
-        })}
-      </div>
-      <div className="ag-nav">
-        {flecha(true)}
-        <div className="ag-nav-t">{MESES[Number(mes.slice(5, 7)) - 1]} {mes.slice(0, 4)}</div>
-        {flecha(false)}
-      </div>
-    </>
+    <div className="ag-meses" role="tablist" aria-label="Meses">
+      {meses.map((m) => {
+        const activo = m === mes;
+        const [a, n] = m.split('-').map(Number);
+        const otroAnio = a !== Number(meses[0].slice(0, 4));
+        return (
+          <button key={m} type="button" role="tab" aria-selected={activo} onClick={() => onChange(m)} style={{
+            flexShrink: 0, minHeight: 40, padding: '0 14px', borderRadius: 999, cursor: 'pointer',
+            fontFamily: FONT, fontSize: 16, fontWeight: 700, textTransform: 'capitalize',
+            background: activo ? NAVY : '#fff', color: activo ? '#fff' : NAVY,
+            border: `1.5px solid ${activo ? NAVY : '#D5DAE1'}`,
+          }}>{MESES[n - 1].slice(0, 3)}{otroAnio && n === 1 ? ` ${String(a).slice(2)}` : ''}</button>
+        );
+      })}
+    </div>
   );
 }
 
-// Una fecha del mes: domingo o evento donde sirve (con Sí / No) o evento solo
-// para que lo sepa.
-export function FilaFecha({ it, hoy, puesto, respuesta, nota, abierto, ocupado, color, onSi, onNo, onCambiar }) {
-  const pasado = hoy && it.fecha < hoy;
-  const chip = (
-    <div className="ms-chip" style={pasado ? { background: '#8A94A3' } : undefined}>
-      <span className="d">{DIAS_CORTO[dow(it.fecha)]}</span>
-      <span className="n">{Number(it.fecha.slice(8, 10))}</span>
-    </div>
-  );
-  if (!(it.tipo === 'domingo' || it.puede_marcar)) {
-    return (
-      <div className={`ag-info ${pasado ? 'ag-pasado' : ''}`}>
-        {chip}
-        <div style={{ minWidth: 0 }}>
-          <div className="ms-row-n" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="ms-prox-dot" style={{ background: color || '#FF6B2B' }} />
-            {it.nombre}
-          </div>
-          <div className="t">{fechaTexto(it.fecha)} · Para que lo sepas</div>
-        </div>
-      </div>
-    );
-  }
-  const r = respuesta;
+// Botón redondo ✓ / ✕ de cada renglón. Lleno = su respuesta actual.
+function BotonRedondo({ si, lleno, onClick, disabled }) {
+  const color = si ? VERDE : ROJO;
   return (
-    <div className={`ms-row ${pasado ? 'ag-pasado' : ''}`}>
-      <div className="ms-row-top">
-        {chip}
-        <div style={{ minWidth: 0 }}>
-          <div className="ms-row-n">{nombreDe(it)}</div>
-          <div className="ms-row-m">{fechaTexto(it.fecha)}{puesto ? ` · Tu lugar: ${puesto.posicion}` : ''}</div>
-        </div>
+    <button type="button" onClick={onClick} disabled={disabled}
+      aria-label={si ? 'Sí puedo' : 'No puedo'} aria-pressed={lleno} style={{
+        width: 46, height: 46, borderRadius: '50%', flexShrink: 0, cursor: disabled ? 'default' : 'pointer',
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        background: lleno ? color : '#fff', color: lleno ? '#fff' : color,
+        border: `2px solid ${lleno ? color : (si ? '#B5DEC6' : '#EBC3C1')}`, opacity: disabled ? 0.45 : 1,
+      }}>
+      {si ? <I.check size={22} /> : <I.x size={22} />}
+    </button>
+  );
+}
+
+// Un renglón de la agenda: fecha chica, nombre y ✓ / ✕ a la derecha. Si ya
+// contestó, su respuesta queda llena y puede tocar la otra para cambiarla.
+// Los eventos que no son de su servicio salen sin botones, solo para que los sepa.
+export function FilaFecha({ it, puesto, respuesta, nota, ocupado, color, onSi, onNo }) {
+  const marcable = it.tipo === 'domingo' || it.puede_marcar;
+  const cerrado = it.bloqueado;
+  const r = respuesta;
+  const sub = !marcable ? 'Para que lo sepas'
+    : puesto ? `Tu lugar: ${puesto.posicion}`
+    : cerrado ? (r === 'si' ? 'Dijiste que sí · ya cerró' : r === 'no' ? 'Dijiste que no · ya cerró' : 'Ya cerró')
+    : r === 'si' ? 'Sí vas' : r === 'no' ? 'No puedes' : '¿Puedes?';
+  const subColor = !marcable || cerrado ? GRIS : r === 'si' ? VERDE : r === 'no' ? ROJO : GRIS;
+  return (
+    <div className="ag-r">
+      <div className="ag-r-f">
+        <span className="d">{DIAS_CORTO[dow(it.fecha)]}</span>
+        <span className="n">{Number(it.fecha.slice(8, 10))}</span>
       </div>
-      {abierto && !pasado ? (
-        <div className="ms-btns" style={{ marginTop: 0 }}>
-          <BotonRespuesta si alto={56} onClick={onSi} disabled={ocupado} />
-          <BotonRespuesta si={false} alto={56} onClick={onNo} disabled={ocupado} />
+      <div className="ag-r-t">
+        <div className="ag-r-n">
+          {!marcable && <span className="ag-r-dot" style={{ background: color || '#FF6B2B' }} />}
+          {marcable ? nombreDe(it) : it.nombre}
         </div>
-      ) : (
-        <div className="ms-row-e">
-          {r === 'si' && <span className="s" style={{ color: VERDE }}><I.check size={24} /> Sí vas a servir</span>}
-          {r === 'no' && <span className="s" style={{ color: ROJO }}><I.x size={24} /> No puedes</span>}
-          {r == null && <span className="s" style={{ color: GRIS }}><I.clock size={22} /> {pasado ? 'Ya pasó' : 'Ya cerró'}</span>}
-          {r && !pasado && !it.bloqueado && <BotonCambiar onClick={onCambiar} />}
-          {r === 'no' && nota && <div style={{ flexBasis: '100%' }}><NotaGuardada nota={nota} /></div>}
+        <div className="ag-r-s" style={{ color: subColor }}>{sub}</div>
+        {r === 'no' && nota && <div className="ag-r-nota">“{nota}”</div>}
+      </div>
+      {marcable && (
+        <div className="ag-r-b">
+          <BotonRedondo si lleno={r === 'si'} disabled={cerrado || ocupado} onClick={() => r !== 'si' && onSi()} />
+          <BotonRedondo si={false} lleno={r === 'no'} disabled={cerrado || ocupado} onClick={onNo} />
         </div>
       )}
     </div>
