@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { I } from '../../components/Icons';
 import { useTiposEvento } from '../../context/TiposEventoContext';
 import { voluntarioPuestosApi } from '../../services/api';
 import useDisponibilidadMes, { claveItem, mesDeHoy } from '../../hooks/useDisponibilidadMes';
@@ -112,14 +111,6 @@ export default function MiAgenda() {
     <>
       <div className="ms">
         <style>{CSS}</style>
-
-        <div className="ev-banda">
-          <span className="ev-ico"><I.church size={24} /></span>
-          <div>
-            <div className="ev-banda-t">Calendario de la iglesia</div>
-            <div className="ev-banda-s">Todos los domingos y eventos de Origen</div>
-          </div>
-        </div>
 
         <SelectorMes meses={meses} mes={disp.mes} onChange={irA} color={NARANJA} />
 
