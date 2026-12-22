@@ -2,18 +2,22 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { I } from '../../components/Icons';
 import { useAuth } from '../../context/AuthContext';
-import { voluntarioPuestosApi } from '../../services/api';
+import { voluntarioPuestosApi, voluntarioDisponibilidadApi } from '../../services/api';
+import { mesDeHoy, sumaMes } from '../../hooks/useDisponibilidadMes';
 import { marcarPuestosVistos, invalidarPuestosNuevos } from '../../hooks/usePuestosNuevos';
 import {
   VERDE, ROJO, GRIS, DIAS_CORTO, dow, fechaTexto, cuandoEs, primerNombre, CSS,
 } from './servicioComun';
 import { BotonRespuesta, BotonCambiar, Gracias, PreguntaNota, NotaGuardada } from './ServicioPiezas';
 
-// "Mi agenda" (antes "Mi servicio"): SOLO los días en que su líder ya le asignó un lugar.
-//   1. La próxima vez que le toca, en una tarjeta grande: fecha, su lugar y
-//      "¿Cuentan contigo?" con Sí / No.
-//   2. Las siguientes veces que le toca, cada una con Sí / No.
-//   3. Si todavía no le toca nada, lo manda a "Eventos de la iglesia" para apartar fechas.
+// "Mi agenda" (antes "Mi servicio"): las fechas que el voluntario agendó (marcó ✓
+// en "Eventos de la iglesia") y donde va a participar, de hoy en adelante.
+//   - Si su líder ya le dio una posición en esa fecha, se muestra ahí ("Tu lugar")
+//     y, si falta, se contesta con Sí / No.
+//   - Una posición que el líder le dio en una fecha que no agendó también sale.
+//   1. La próxima fecha, en una tarjeta grande.
+//   2. Las siguientes, en renglones.
+//   3. Si no tiene ninguna, lo manda a "Eventos de la iglesia" para agendar.
 // Apartar domingos y ver los eventos del año vive en "Eventos de la iglesia".
 // Pensada para adultos mayores en el teléfono: letra grande, botones grandes y
 // el estado siempre con ícono + palabra.
@@ -29,6 +33,7 @@ export default function MiServicio() {
   const hoy = hoyISO();
 
   const [puestos, setPuestos] = useState([]);
+  const [agendadas, setAgendadas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(null);
@@ -38,12 +43,24 @@ export default function MiServicio() {
 
   useEffect(() => {
     let vivo = true;
-    voluntarioPuestosApi.getAll()
-      .then(({ data }) => { if (vivo) { setPuestos(data.puestos || []); setError(''); marcarPuestosVistos(); } })
-      .catch((err) => { if (vivo) { setPuestos([]); setError(err.response?.data?.error || 'No se pudieron cargar tus fechas'); } })
+    // Puestos + lo que marcó ✓ en los próximos 12 meses (un pedido por mes).
+    const meses = Array.from({ length: 12 }, (_, i) => sumaMes(mesDeHoy(), i));
+    Promise.all([
+      voluntarioPuestosApi.getAll(),
+      Promise.all(meses.map(m => voluntarioDisponibilidadApi.getMes(m))),
+    ])
+      .then(([{ data }, respuestas]) => {
+        if (!vivo) return;
+        setPuestos(data.puestos || []);
+        const dias = respuestas.flatMap(r => r.data?.dias || []);
+        setAgendadas(dias.filter(d => d.estado === 'disponible' && d.fecha >= hoy));
+        setError('');
+        marcarPuestosVistos();
+      })
+      .catch((err) => { if (vivo) { setPuestos([]); setAgendadas([]); setError(err.response?.data?.error || 'No se pudieron cargar tus fechas'); } })
       .finally(() => { if (vivo) setCargando(false); });
     return () => { vivo = false; };
-  }, []);
+  }, [hoy]);
 
   const respuestaDe = (p) => (p.estado_confirmacion === 'confirmado' ? 'si' : p.estado_confirmacion === 'rechazado' ? 'no' : null);
 
@@ -66,10 +83,29 @@ export default function MiServicio() {
     }
   }
 
-  const proximo = puestos[0] || null;
-  const siguientes = puestos.slice(1);
+  // Una sola lista por fecha + evento: lo agendado, con su puesto si ya lo tiene.
+  const clave = (x) => `${x.fecha}-${x.evento_id ?? 'dom'}`;
+  const porClave = new Map();
+  for (const d of agendadas) {
+    porClave.set(clave(d), {
+      clave: clave(d), fecha: d.fecha, evento_id: d.evento_id ?? null,
+      nombre: d.evento_id == null ? 'Servicio del domingo' : (d.nombre || 'Evento'), puesto: null,
+    });
+  }
+  for (const p of puestos) {
+    const k = clave(p);
+    const ya = porClave.get(k);
+    if (ya) ya.puesto = p;
+    else porClave.set(k, { clave: k, fecha: p.fecha, evento_id: p.evento_id ?? null, nombre: nombreServicio(p), puesto: p });
+  }
+  const fechas = [...porClave.values()].sort((a, b) =>
+    a.fecha === b.fecha ? ((a.evento_id == null) ? -1 : 1) : (a.fecha < b.fecha ? -1 : 1));
+  const proximo = fechas[0] || null;
+  const siguientes = fechas.slice(1);
 
-  function renderHero(p) {
+  function renderHero(f) {
+    if (!f.puesto) return renderHeroAgendada(f);
+    const p = f.puesto;
     const r = respuestaDe(p);
     const abierto = !p.bloqueado && (r == null || cambiando[p.asignacion_id]);
     const ocupado = enviando === p.asignacion_id;
@@ -111,12 +147,52 @@ export default function MiServicio() {
     );
   }
 
-  function renderFila(p) {
+  function renderHeroAgendada(f) {
+    return (
+      <div className="ms-hero">
+        <div className="ms-hero-eye">Tu próxima fecha</div>
+        <div className="ms-hero-f">{fechaTexto(f.fecha)}</div>
+        <span className="ms-hero-c">{cuandoEs(hoy, f.fecha)}</span>
+        <div className="ms-hero-p">
+          <div className="l">Vas a participar en</div>
+          <div className="v">{f.nombre}</div>
+        </div>
+        <div className="ms-estado">
+          <span className="c" style={{ background: VERDE }}><I.check size={24} /></span>
+          Agendado
+        </div>
+      </div>
+    );
+  }
+
+  function renderFilaAgendada(f) {
+    return (
+      <div className="ms-row" key={f.clave}>
+        <div className="ms-row-top">
+          <div className="ms-chip">
+            <span className="d">{DIAS_CORTO[dow(f.fecha)]}</span>
+            <span className="n">{Number(f.fecha.slice(8, 10))}</span>
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="ms-row-n">{f.nombre}</div>
+            <div className="ms-row-m">{fechaTexto(f.fecha)}</div>
+          </div>
+        </div>
+        <div className="ms-row-e">
+          <span className="s" style={{ color: VERDE }}><I.check size={24} /> Agendado</span>
+        </div>
+      </div>
+    );
+  }
+
+  function renderFila(f) {
+    if (!f.puesto) return renderFilaAgendada(f);
+    const p = f.puesto;
     const r = respuestaDe(p);
     const abierto = !p.bloqueado && (r == null || cambiando[p.asignacion_id]);
     const ocupado = enviando === p.asignacion_id;
     return (
-      <div className="ms-row" key={p.asignacion_id}>
+      <div className="ms-row" key={f.clave}>
         <div className="ms-row-top">
           <div className="ms-chip">
             <span className="d">{DIAS_CORTO[dow(p.fecha)]}</span>
@@ -152,7 +228,7 @@ export default function MiServicio() {
 
         <div>
           <h2 className="ms-hola">Hola{primerNombre(userName) ? `, ${primerNombre(userName)}` : ''}</h2>
-          <div className="ms-hola-s">Aquí ves las fechas donde ya tienes un lugar.</div>
+          <div className="ms-hola-s">Aquí ves las fechas que agendaste para participar.</div>
         </div>
 
         {error && <div className="ms-err">{error}</div>}
@@ -161,9 +237,9 @@ export default function MiServicio() {
           <div className="ms-cargando">Cargando…</div>
         ) : !proximo ? (
           <div className="ms-row" style={{ gap: 14 }}>
-            <div className="ms-row-n">Todavía no tienes fechas asignadas</div>
+            <div className="ms-row-n">Todavía no tienes fechas agendadas</div>
             <div className="ms-sec-s" style={{ margin: 0 }}>
-              Cuando tu líder te asigne un lugar, aquí lo vas a ver. Mientras, marca en Eventos de la iglesia los domingos que sí puedes.
+              Marca en Eventos de la iglesia los domingos y eventos donde sí puedes participar.
             </div>
             <Link to="/voluntario/agenda" className="ms-link" style={{ marginTop: 0 }}>
               <I.clock size={22} /> Ir a Eventos de la iglesia
@@ -175,12 +251,12 @@ export default function MiServicio() {
             {siguientes.length > 0 && (
               <section>
                 <h3 className="ms-sec-t">Tus siguientes fechas</h3>
-                <p className="ms-sec-s">Puedes cambiar tu respuesta hasta un día antes.</p>
+                <p className="ms-sec-s">Para cambiar una fecha, entra a Eventos de la iglesia hasta un día antes.</p>
                 <div className="ms-list">{siguientes.map(renderFila)}</div>
               </section>
             )}
             <Link to="/voluntario/agenda" className="ms-link">
-              <I.clock size={22} /> Apartar más fechas en Eventos de la iglesia
+              <I.clock size={22} /> Agendar más fechas en Eventos de la iglesia
             </Link>
           </>
         )}
