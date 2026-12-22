@@ -61,7 +61,7 @@ const ROUTE_INFO = {
   '/lider_ministerio/configuracion':    { section: 'Ministerio',         title: 'Configuración' },
   '/voluntario':                        { section: 'Voluntario',         title: 'Mi agenda' },
   '/voluntario/servicio':               { section: 'Voluntario',         title: 'Mi agenda' },
-  '/voluntario/agenda':                 { section: 'Voluntario',         title: 'Eventos de la iglesia' },
+  '/voluntario/agenda':                 { section: 'Voluntario',         title: 'Eventos de la iglesia', icon: 'church' },
   '/voluntario/calendario':             { section: 'Voluntario',         title: 'Calendario de la iglesia' },
   '/voluntario/configuracion':          { section: 'Voluntario',         title: 'Mi cuenta' },
   '/avisos':                            { section: 'Avisos',             title: 'Avisos' },
@@ -153,8 +153,13 @@ export default function Layout() {
                 {info.title && <><span className="sep">/</span><span style={{ color: 'var(--ink-2)', fontWeight: 500 }}>{info.title}</span></>}
               </div>
               <h1 className="page-title"
-                style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-                {info.title || 'Origen Campus Ags'}
+                style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: 10 }}>
+                {info.icon && I[info.icon] && (
+                  <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#E0561A', color: '#fff' }}>
+                    {I[info.icon]({ size: 20 })}
+                  </span>
+                )}
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{info.title || 'Origen Campus Ags'}</span>
               </h1>
             </div>
           </div>
