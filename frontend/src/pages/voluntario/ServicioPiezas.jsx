@@ -45,7 +45,7 @@ export function Gracias({ tipo, nombre = '', onClose }) {
           </svg>
         </div>
         <div className="ms-gr-t">{si ? `¡Gracias${nombre ? `, ${nombre}` : ''}!` : 'Gracias por avisar'}</div>
-        <div className="ms-gr-s">{si ? 'Gracias por tu vida, tu corazón y tu disponibilidad. Juntos construimos esta iglesia.' : 'Ya quedó guardado.'}</div>
+        <div className="ms-gr-s">{si ? 'Gracias por tu vida, tu corazón y tu disponibilidad. Juntos construimos la iglesia de Cristo.' : 'Ya quedó guardado.'}</div>
       </div>
     </div>
   );
