@@ -79,11 +79,16 @@ router.get('/', async (req, res) => {
               a.ministerio_id,
               m.nombre AS ministerio_nombre,
               u.nombre AS remitente,
+              a.imagen_url,
+              a.evento_id,
+              to_char(ev.fecha, 'YYYY-MM-DD') AS evento_fecha,
+              ev.nombre AS evento_nombre,
               a.created_at,
               (av.usuario_id IS NOT NULL) AS visto
          FROM avisos a
          LEFT JOIN ministerios m   ON m.id = a.ministerio_id
          LEFT JOIN usuarios u      ON u.id = a.creado_por
+         LEFT JOIN calendario_eventos ev ON ev.id = a.evento_id
          LEFT JOIN avisos_vistos av ON av.aviso_id = a.id AND av.usuario_id = $1
         WHERE ${where}
           AND NOT EXISTS (
@@ -122,11 +127,16 @@ router.get('/:id', async (req, res) => {
               a.ministerio_id,
               m.nombre AS ministerio_nombre,
               u.nombre AS remitente,
+              a.imagen_url,
+              a.evento_id,
+              to_char(ev.fecha, 'YYYY-MM-DD') AS evento_fecha,
+              ev.nombre AS evento_nombre,
               a.created_at,
               (av.usuario_id IS NOT NULL) AS visto
          FROM avisos a
          LEFT JOIN ministerios m   ON m.id = a.ministerio_id
          LEFT JOIN usuarios u      ON u.id = a.creado_por
+         LEFT JOIN calendario_eventos ev ON ev.id = a.evento_id
          LEFT JOIN avisos_vistos av ON av.aviso_id = a.id AND av.usuario_id = $1
         WHERE a.id = $2 AND ${where}`,
       [req.authUsuario.id, avisoId, ...params]

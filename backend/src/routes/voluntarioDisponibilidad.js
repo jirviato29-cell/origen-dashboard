@@ -137,6 +137,9 @@ router.get('/', async (req, res) => {
          e.tipo,
          e.para_voluntarios,
          t.color AS tipo_color,
+         (SELECT a.imagen_url FROM avisos a
+           WHERE a.evento_id = e.id AND a.imagen_url IS NOT NULL
+           ORDER BY a.created_at DESC LIMIT 1) AS imagen_url,
          CASE
            WHEN e.para_voluntarios = false THEN false
            WHEN e.evento_abierto = true THEN true
@@ -183,6 +186,7 @@ router.get('/', async (req, res) => {
         puede_marcar: true,       // domingos siempre marcables (salvo bloqueo)
         tipo_evento: null,
         tipo_color: null,
+        imagen_url: null,
       })),
       ...eventos.map((e) => ({
         fecha: e.fecha,
@@ -196,6 +200,7 @@ router.get('/', async (req, res) => {
         puede_marcar: e.puede_marcar === true,
         tipo_evento: e.tipo || null,
         tipo_color: e.tipo_color || null,
+        imagen_url: e.imagen_url || null,
       })),
     ].sort((a, b) => (a.fecha === b.fecha ? (a.tipo === 'domingo' ? -1 : 1) : a.fecha < b.fecha ? -1 : 1));
 

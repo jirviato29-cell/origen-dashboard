@@ -2,6 +2,8 @@ const express = require('express');
 const jwt     = require('jsonwebtoken');
 const webpush = require('web-push');
 const pool    = require('../db/pool');
+const multer  = require('multer');
+const supabase = require('../utils/supabaseClient');
 const { JWT_SECRET } = require('../lib/session');
 const {
   TIPOS_VALIDOS,
@@ -117,6 +119,54 @@ router.get('/destinatarios', async (req, res) => {
 // ── POST /api/avisos ──────────────────────────────────────────────────────────
 // Envía un aviso push masivo a las suscripciones que cumplen los filtros y deja
 // registro en `avisos`. El emisor (creado_por) sale del token, no del body.
+// ── Imagen del aviso (flyer) ──────────────────────────────────────────────────
+// Se sube primero (POST /api/avisos/imagen) y el aviso guarda solo la URL
+// pública. Solo se aceptan URLs de NUESTRA carpeta, para que un aviso nunca
+// muestre una imagen de otro sitio.
+const BUCKET_IMAGENES = 'avisos-imagenes';
+const IMG_TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
+const IMG_MAX = 5 * 1024 * 1024;
+const subirImagen = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: IMG_MAX + 1 },
+  fileFilter: (_req, file, cb) => (IMG_TIPOS.includes(file.mimetype)
+    ? cb(null, true)
+    : cb(new Error('Solo se aceptan imágenes JPG, PNG o WEBP.'))),
+});
+
+function prefijoImagenes() {
+  const base = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+  return `${base}/storage/v1/object/public/${BUCKET_IMAGENES}/`;
+}
+function imagenValida(url) {
+  if (url == null || url === '') return true;
+  return typeof url === 'string' && url.startsWith(prefijoImagenes()) && !url.includes('..');
+}
+
+// ── POST /api/avisos/imagen ───────────────────────────────────────────────────
+router.post('/imagen', (req, res) => {
+  subirImagen.single('file')(req, res, async (err) => {
+    if (err instanceof multer.MulterError) {
+      return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'La imagen pasa de 5 MB.' : err.message });
+    }
+    if (err) return res.status(400).json({ error: err.message });
+    if (!req.file) return res.status(400).json({ error: 'No se recibió la imagen.' });
+    if (req.file.size > IMG_MAX) return res.status(400).json({ error: 'La imagen pasa de 5 MB.' });
+    try {
+      const ext = req.file.mimetype === 'image/png' ? 'png' : req.file.mimetype === 'image/webp' ? 'webp' : 'jpg';
+      const nombre = `${campusDelUsuario(req)}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: errSubida } = await supabase.storage.from(BUCKET_IMAGENES)
+        .upload(nombre, req.file.buffer, { contentType: req.file.mimetype, cacheControl: '31536000', upsert: false });
+      if (errSubida) throw errSubida;
+      const { data } = supabase.storage.from(BUCKET_IMAGENES).getPublicUrl(nombre);
+      return res.json({ url: data.publicUrl });
+    } catch (e) {
+      console.error('[avisos] POST /imagen:', e?.message || e);
+      return res.status(500).json({ error: 'No se pudo subir la imagen' });
+    }
+  });
+});
+
 router.post('/', async (req, res) => {
   if (!vapidConfigurado) {
     return res.status(503).json({ error: 'El servidor no tiene configuradas las claves VAPID' });
@@ -127,10 +177,18 @@ router.post('/', async (req, res) => {
     const campus  = campusDelUsuario(req);   // del contexto, no del body: solo su campus
     const tipo    = req.body?.tipo_destinatario;
     const ministerioId = req.body?.ministerio_id == null ? null : Number(req.body.ministerio_id);
+    const imagenUrl = typeof req.body?.imagen_url === 'string' && req.body.imagen_url.trim() ? req.body.imagen_url.trim() : null;
+    const eventoId  = req.body?.evento_id == null || req.body.evento_id === '' ? null : Number(req.body.evento_id);
 
-    // Validación estricta.
+    // Validación estricta. Con imagen, el mensaje es opcional (el flyer ya lo dice).
     if (!titulo)  return res.status(400).json({ error: 'El título es obligatorio' });
-    if (!mensaje) return res.status(400).json({ error: 'El mensaje es obligatorio' });
+    if (!mensaje && !imagenUrl) return res.status(400).json({ error: 'El mensaje es obligatorio' });
+    if (!imagenValida(imagenUrl)) return res.status(400).json({ error: 'Imagen inválida' });
+    if (eventoId !== null) {
+      if (!Number.isInteger(eventoId)) return res.status(400).json({ error: 'evento_id inválido' });
+      const { rows: ev } = await pool.query('SELECT 1 FROM calendario_eventos WHERE id = $1 AND campus = $2', [eventoId, campus]);
+      if (ev.length === 0) return res.status(400).json({ error: 'Ese evento no es de tu campus' });
+    }
     if (titulo.length  > MAX_TITULO)  return res.status(400).json({ error: `El título no puede pasar de ${MAX_TITULO} caracteres` });
     if (mensaje.length > MAX_MENSAJE) return res.status(400).json({ error: `El mensaje no puede pasar de ${MAX_MENSAJE} caracteres` });
     if (!TIPOS_VALIDOS.includes(tipo))    return res.status(400).json({ error: 'Tipo de destinatario inválido' });
@@ -154,10 +212,10 @@ router.post('/', async (req, res) => {
     // lleva la URL /avisos/ID y el texto completo se lee dentro de la app. Los
     // totales se guardan ahora (destinatarios) y se ajustan al final (entregados).
     const { rows: insertados } = await pool.query(
-      `INSERT INTO avisos (titulo, texto, destinatarios, campus, ministerio_id, creado_por, total_destinatarios, total_entregados)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 0)
+      `INSERT INTO avisos (titulo, texto, destinatarios, campus, ministerio_id, creado_por, total_destinatarios, total_entregados, imagen_url, evento_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 0, $8, $9)
        RETURNING id`,
-      [titulo, mensaje, tipo, campus, ministerioId, req.authUsuario.id, totalPersonas]
+      [titulo, mensaje, tipo, campus, ministerioId, req.authUsuario.id, totalPersonas, imagenUrl, eventoId]
     );
     const avisoId = insertados[0].id;
 
@@ -165,7 +223,8 @@ router.post('/', async (req, res) => {
     // caracteres, cortado en palabra completa). La URL apunta al aviso concreto.
     const payload = JSON.stringify({
       titulo,
-      cuerpo: adelantoTexto(mensaje),
+      cuerpo: mensaje ? adelantoTexto(mensaje) : 'Toca para ver la imagen del evento',
+      ...(imagenUrl ? { image: imagenUrl } : {}),
       url:   `/avisos/${avisoId}`,
       avisoId,
       icon:  '/pwa-192x192.png',
@@ -257,6 +316,8 @@ router.get('/', async (req, res) => {
               a.total_destinatarios,
               a.total_entregados,
               a.created_at,
+              a.imagen_url,
+              a.evento_id,
               (SELECT COUNT(*)::int FROM avisos_vistos av WHERE av.aviso_id = a.id) AS total_leidos
          FROM avisos a
          LEFT JOIN ministerios m ON m.id = a.ministerio_id
