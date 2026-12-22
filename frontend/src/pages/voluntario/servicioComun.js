@@ -111,9 +111,22 @@ export const CSS = `
 .ag-r-b{display:flex;gap:8px;flex-shrink:0;}
 .ag-grupo{display:flex;flex-direction:column;gap:8px;}
 .ag-mes-t{font-size:15px;font-weight:800;color:${GRIS};text-transform:capitalize;padding-left:4px;}
-.ag-r-prox{background:#FFF6F0;}
-.ag-r-prox-t{font-size:13px;font-weight:800;color:#E0561A;margin-bottom:1px;}
-.ag-r-ok{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:#E6F4EC;color:${VERDE};}
+.mi-prox{background:linear-gradient(160deg,#13294B 0%,#0B1A2F 100%);color:#fff;border-radius:18px;padding:14px 14px 14px 14px;box-shadow:0 6px 18px rgba(11,26,47,.18);}
+.mi-prox-t{font-size:14px;font-weight:800;color:#FF9A5C;margin-bottom:10px;}
+.mi-prox-row{display:flex;align-items:center;gap:12px;}
+.mi-prox-n{font-size:19px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;}
+.mi-prox-s{font-size:15px;font-weight:700;margin-top:3px;}
+.mi-prox-nota{font-size:14px;color:#C9D4E3;margin-top:3px;font-style:italic;overflow-wrap:anywhere;}
+.mi-tile{width:52px;height:56px;flex-shrink:0;border-radius:12px;background:${NAVY};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;}
+.mi-tile .d{font-size:12px;font-weight:700;opacity:.8;}
+.mi-tile .n{font-size:22px;font-weight:800;}
+.mi-tile.claro{background:#fff;color:${NAVY};}
+.mi-tile.claro .d{color:${GRIS};opacity:1;}
+.mi-txt{flex:1;min-width:0;}
+.mi-r{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1.5px solid #D8E0EB;border-left:5px solid ${NAVY};border-radius:14px;}
+.mi-r-n{font-size:17px;font-weight:700;line-height:1.25;color:${NAVY};overflow-wrap:anywhere;}
+.mi-r-s{font-size:15px;font-weight:600;margin-top:2px;}
+.mi-ok{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${VERDE};color:#fff;}
 .ag-mas{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1.5px dashed #CBD2DC;color:${NAVY};font-size:17px;font-weight:700;text-decoration:none;margin-bottom:24px;}
 @keyframes msFade{from{opacity:0}to{opacity:1}}
 @keyframes msPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
