@@ -328,13 +328,7 @@ export default function MisVoluntarios() {
     <div>
       <style>{CSS}</style>
 
-      <div className="mv-head">
-        <div>
-          <h2 className="mv-h2">Mis voluntarios</h2>
-          <div className="mv-h2-note">
-            Los que has dado de alta. Su clave son los últimos 4 de su WhatsApp.
-          </div>
-        </div>
+      <div className="mv-head" style={{ justifyContent: 'flex-end' }}>
         {!abierto && (
           <button
             className="mv-btn"

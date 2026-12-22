@@ -44,7 +44,7 @@ function LiderShell({ sub, children, bare = false }) {
 
 export function LiderVoluntarios() {
   return (
-    <LiderShell sub="Da de alta a tu equipo y pásales su clave de acceso.">
+    <LiderShell sub="Da de alta a tu equipo. Su clave son los últimos 4 números de su WhatsApp; pásasela.">
       <MisVoluntarios />
     </LiderShell>
   );
@@ -52,7 +52,7 @@ export function LiderVoluntarios() {
 
 export function LiderPosiciones() {
   return (
-    <LiderShell sub="Define las posiciones de tu ministerio para asignarlas a tu equipo.">
+    <LiderShell sub="Defínelas una vez (por ejemplo, Puerta principal o Recibidor) y luego asígnalas a tu equipo.">
       <PosicionesMinisterio />
     </LiderShell>
   );
@@ -60,7 +60,7 @@ export function LiderPosiciones() {
 
 export function LiderProgramar() {
   return (
-    <LiderShell sub="Mira quién puede colaborar y reparte posiciones por fecha.">
+    <LiderShell sub="Elige una fecha, mira quién puede y dale a cada uno su posición.">
       <ProgramarServicio />
     </LiderShell>
   );
@@ -68,7 +68,7 @@ export function LiderProgramar() {
 
 export function LiderTablero() {
   return (
-    <LiderShell sub="Ve cómo quedó armado el equipo por posición en cada fecha.">
+    <LiderShell sub="Así quedó el equipo en cada fecha. Para cambiar a alguien, usa Programar servicio.">
       <TableroServicio />
     </LiderShell>
   );
