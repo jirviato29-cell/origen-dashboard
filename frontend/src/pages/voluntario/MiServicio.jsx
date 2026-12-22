@@ -99,55 +99,75 @@ export default function MiServicio() {
   const fechas = [...porClave.values()].sort((a, b) =>
     a.fecha === b.fecha ? ((a.evento_id == null) ? -1 : 1) : (a.fecha < b.fecha ? -1 : 1));
 
-  // Un renglón por fecha, igual que en Eventos: fecha chica, qué es y su estado.
-  // Si su líder ya le dio una posición, se ve ahí y la contesta con ✓ / ✕.
-  function renderFila(f, i) {
+  // Mi agenda tiene su propio estilo (azul marino) para no confundirse con
+  // Eventos, pero compacto: la próxima fecha en una tarjeta azul chica y las
+  // siguientes en renglones con la fecha en un cuadro azul.
+  function estadoDe(f) {
+    const p = f.puesto;
+    if (!p) return { r: 'si', texto: 'Agendado', color: VERDE };
+    const r = respuestaDe(p);
+    const estado = r === 'si' ? 'Confirmaste' : r === 'no' ? 'No puedes' : p.bloqueado ? 'Ya cerró' : '¿Cuentan contigo?';
+    return { r, texto: `Tu lugar: ${p.posicion || 'por confirmar'} · ${estado}`, color: r === 'si' ? VERDE : r === 'no' ? ROJO : GRIS };
+  }
+
+  function botones(f) {
+    const p = f.puesto;
+    if (!p) return <span className="mi-ok" aria-label="Agendado"><I.check size={22} /></span>;
+    const r = respuestaDe(p);
+    const off = p.bloqueado || enviando === p.asignacion_id;
+    return (
+      <div className="ag-r-b">
+        <BotonRedondo si lleno={r === 'si'} disabled={off} onClick={() => r !== 'si' && responder(p, true)} />
+        <BotonRedondo si={false} lleno={r === 'no'} disabled={off} onClick={() => setPidiendoNota(p)} />
+      </div>
+    );
+  }
+
+  function renderProxima(f) {
+    const e = estadoDe(f);
+    const p = f.puesto;
+    return (
+      <div className="mi-prox">
+        <div className="mi-prox-t">Tu próxima fecha · {cuandoEs(hoy, f.fecha)}</div>
+        <div className="mi-prox-row">
+          <div className="mi-tile claro">
+            <span className="d">{DIAS_CORTO[dow(f.fecha)]}</span>
+            <span className="n">{Number(f.fecha.slice(8, 10))}</span>
+          </div>
+          <div className="mi-txt">
+            <div className="mi-prox-n">{f.nombre}</div>
+            <div className="mi-prox-s" style={{ color: e.r === 'si' ? '#7FE0A8' : e.r === 'no' ? '#FFB3AE' : '#C9D4E3' }}>{e.texto}</div>
+            {p && e.r === 'no' && p.nota && <div className="mi-prox-nota">“{p.nota}”</div>}
+          </div>
+          {botones(f)}
+        </div>
+      </div>
+    );
+  }
+
+  function renderFila(f) {
+    const e = estadoDe(f);
     const p = f.puesto;
     const esDom = f.evento_id == null;
-    const r = p ? respuestaDe(p) : 'si';
-    const primero = i === 0;
-    const cuando = primero ? cuandoEs(hoy, f.fecha) : '';
-    let sub; let subColor;
-    if (p) {
-      const estado = r === 'si' ? 'Confirmaste' : r === 'no' ? 'No puedes' : p.bloqueado ? 'Ya cerró' : '¿Cuentan contigo?';
-      sub = [`Tu lugar: ${p.posicion || 'por confirmar'}`, estado].join(' · ');
-      subColor = r === 'si' ? VERDE : r === 'no' ? ROJO : GRIS;
-    } else {
-      sub = 'Agendado';
-      subColor = VERDE;
-    }
     return (
-      <div className={`ag-r ${primero ? 'ag-r-prox' : ''}`} key={f.clave}>
-        <div className="ag-r-f">
+      <div className="mi-r" key={f.clave}>
+        <div className="mi-tile">
           <span className="d">{DIAS_CORTO[dow(f.fecha)]}</span>
           <span className="n">{Number(f.fecha.slice(8, 10))}</span>
         </div>
-        <div className="ag-r-t">
-          {primero && <div className="ag-r-prox-t">Próxima · {cuando}</div>}
-          <div className={`ag-r-n ${esDom ? 'dom' : ''}`}>
-            {!esDom && <span className="ag-r-dot" style={{ background: '#FF6B2B' }} />}
-            {esDom ? 'Servicio' : f.nombre}
-          </div>
-          <div className="ag-r-s" style={{ color: subColor }}>{sub}</div>
-          {p && r === 'no' && p.nota && <div className="ag-r-nota">“{p.nota}”</div>}
+        <div className="mi-txt">
+          <div className="mi-r-n">{esDom ? 'Servicio del domingo' : f.nombre}</div>
+          <div className="mi-r-s" style={{ color: e.color }}>{e.texto}</div>
+          {p && e.r === 'no' && p.nota && <div className="ag-r-nota">“{p.nota}”</div>}
         </div>
-        {p ? (
-          <div className="ag-r-b">
-            <BotonRedondo si lleno={r === 'si'} disabled={p.bloqueado || enviando === p.asignacion_id}
-              onClick={() => r !== 'si' && responder(p, true)} />
-            <BotonRedondo si={false} lleno={r === 'no'} disabled={p.bloqueado || enviando === p.asignacion_id}
-              onClick={() => setPidiendoNota(p)} />
-          </div>
-        ) : (
-          <span className="ag-r-ok" aria-label="Agendado"><I.check size={22} /></span>
-        )}
+        {botones(f)}
       </div>
     );
   }
 
   // Agrupadas por mes, con el nombre del mes arriba de cada grupo.
   const porMes = [];
-  for (const f of fechas) {
+  for (const f of fechas.slice(1)) {
     const m = f.fecha.slice(0, 7);
     const g = porMes[porMes.length - 1];
     if (g && g.mes === m) g.fechas.push(f); else porMes.push({ mes: m, fechas: [f] });
@@ -158,10 +178,14 @@ export default function MiServicio() {
       <div className="ms">
         <style>{CSS}</style>
 
-        <div className="ag-cab">
-          <h3>Fechas que agendaste</h3>
+        <div className="mi-yo">
+          <span className="mi-avatar">{(primerNombre(userName) || '?').charAt(0).toUpperCase()}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="mi-yo-t">Tu agenda personal</div>
+            <div className="mi-yo-n">Fechas que agendaste</div>
+          </div>
           {!cargando && fechas.length > 0 && (
-            <div className="ag-res"><b style={{ color: VERDE }}>{fechas.length}</b> {fechas.length === 1 ? 'fecha' : 'fechas'}</div>
+            <div className="mi-yo-c"><b>{fechas.length}</b>{fechas.length === 1 ? 'fecha' : 'fechas'}</div>
           )}
         </div>
 
@@ -181,10 +205,11 @@ export default function MiServicio() {
           </div>
         ) : (
           <>
+            {renderProxima(fechas[0])}
             {porMes.map(g => (
               <section key={g.mes} className="ag-grupo">
                 <div className="ag-mes-t">{MESES[Number(g.mes.slice(5, 7)) - 1]}</div>
-                <div className="ag-lista">{g.fechas.map(f => renderFila(f, fechas.indexOf(f)))}</div>
+                {g.fechas.map(renderFila)}
               </section>
             ))}
             <Link to="/voluntario/agenda" className="ag-mas">
