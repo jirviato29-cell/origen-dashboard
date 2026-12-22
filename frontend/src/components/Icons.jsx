@@ -9,6 +9,7 @@ const Icon = ({ d, size = 18, fill = "none", strokeWidth = 1.7, ...rest }) => (
 export const I = {
   home:     (p) => <Icon size={p?.size} d={<><path d="M3 11.5L12 4l9 7.5"/><path d="M5 10v9h5v-5h4v5h5v-9"/></>}/>,
   users:    (p) => <Icon size={p?.size} d={<><circle cx="9" cy="9" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="10" r="2.5"/><path d="M15 14.5c2.5.3 5 1.7 5 4.5"/></>}/>,
+  church:   (p) => <Icon size={p?.size} d={<><path d="M12 2.5v4M10 4.5h4"/><path d="M5 21V11.5l7-5 7 5V21"/><path d="M3 21h18"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></>}/>,
   calendar: (p) => <Icon size={p?.size} d={<><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v3M16 3v3"/></>}/>,
   chart:    (p) => <Icon size={p?.size} d={<><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/></>}/>,
   wallet:   (p) => <Icon size={p?.size} d={<><path d="M3 7a2 2 0 0 1 2-2h13l3 4v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/><circle cx="17" cy="14" r="1.2"/></>}/>,

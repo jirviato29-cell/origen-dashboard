@@ -102,7 +102,7 @@ export function NotaGuardada({ nota }) {
 
 // ── Mi agenda compacta ───────────────────────────────────────────────────────
 // Pastillas de meses (sin flechas: las pastillas ya dicen el mes).
-export function SelectorMes({ meses, mes, onChange }) {
+export function SelectorMes({ meses, mes, onChange, color = NAVY }) {
   return (
     <div className="ag-meses" role="tablist" aria-label="Meses">
       {meses.map((m) => {
@@ -112,8 +112,8 @@ export function SelectorMes({ meses, mes, onChange }) {
           <button key={m} type="button" role="tab" aria-selected={activo} onClick={() => onChange(m)} style={{
             flexShrink: 0, minHeight: 40, padding: '0 14px', borderRadius: 999, cursor: 'pointer',
             fontFamily: FONT, fontSize: 16, fontWeight: 700, textTransform: 'capitalize',
-            background: activo ? NAVY : '#fff', color: activo ? '#fff' : NAVY,
-            border: `1.5px solid ${activo ? NAVY : '#D5DAE1'}`,
+            background: activo ? color : '#fff', color: activo ? '#fff' : NAVY,
+            border: `1.5px solid ${activo ? color : '#D5DAE1'}`,
           }}>{MESES[n - 1].slice(0, 3)}</button>
         );
       })}

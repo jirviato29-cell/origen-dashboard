@@ -178,10 +178,14 @@ export default function MiServicio() {
       <div className="ms">
         <style>{CSS}</style>
 
-        <div className="ag-cab">
-          <h3>Fechas que agendaste</h3>
+        <div className="mi-yo">
+          <span className="mi-avatar">{(primerNombre(userName) || '?').charAt(0).toUpperCase()}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="mi-yo-t">Tu agenda personal</div>
+            <div className="mi-yo-n">Fechas que agendaste</div>
+          </div>
           {!cargando && fechas.length > 0 && (
-            <div className="ag-res"><b style={{ color: VERDE }}>{fechas.length}</b> {fechas.length === 1 ? 'fecha' : 'fechas'}</div>
+            <div className="mi-yo-c"><b>{fechas.length}</b>{fechas.length === 1 ? 'fecha' : 'fechas'}</div>
           )}
         </div>
 

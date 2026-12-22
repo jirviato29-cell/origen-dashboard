@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { I } from '../../components/Icons';
 import { useTiposEvento } from '../../context/TiposEventoContext';
 import { voluntarioPuestosApi } from '../../services/api';
 import useDisponibilidadMes, { claveItem, mesDeHoy } from '../../hooks/useDisponibilidadMes';
 import { refrescarInvitaciones } from '../../hooks/useInvitacionesPendientes';
 import { invalidarPuestosNuevos } from '../../hooks/usePuestosNuevos';
-import { NAVY, VERDE, ROJO, fechaTexto, nombreDe, primerNombre, CSS, docesMeses, difMeses } from './servicioComun';
+import { NAVY, NARANJA, VERDE, ROJO, fechaTexto, nombreDe, primerNombre, CSS, docesMeses, difMeses } from './servicioComun';
 import { Gracias, PreguntaNota, SelectorMes, FilaFecha } from './ServicioPiezas';
 
 // "Mi agenda": todos los domingos y eventos del año, mes por mes. El voluntario
@@ -112,7 +113,15 @@ export default function MiAgenda() {
       <div className="ms">
         <style>{CSS}</style>
 
-        <SelectorMes meses={meses} mes={disp.mes} onChange={irA} />
+        <div className="ev-banda">
+          <span className="ev-ico"><I.church size={24} /></span>
+          <div>
+            <div className="ev-banda-t">Calendario de la iglesia</div>
+            <div className="ev-banda-s">Todos los domingos y eventos de Origen</div>
+          </div>
+        </div>
+
+        <SelectorMes meses={meses} mes={disp.mes} onChange={irA} color={NARANJA} />
 
         <div className="ag-cab">
           <h3>¿Contamos contigo?</h3>

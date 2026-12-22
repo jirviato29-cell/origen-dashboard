@@ -3,6 +3,7 @@
 
 export const FONT = '"DM Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif';
 export const NAVY = '#112540';
+export const NARANJA = '#E0561A';
 export const VERDE = '#15915A';
 export const ROJO = '#C2302B';
 export const GRIS = '#4F5A69';
@@ -127,6 +128,16 @@ export const CSS = `
 .mi-r-n{font-size:17px;font-weight:700;line-height:1.25;color:${NAVY};overflow-wrap:anywhere;}
 .mi-r-s{font-size:15px;font-weight:600;margin-top:2px;}
 .mi-ok{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${VERDE};color:#fff;}
+.ev-banda{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#FFF3EB;border:1.5px solid #FFD9C2;}
+.ev-ico{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${NARANJA};color:#fff;}
+.ev-banda-t{font-size:17px;font-weight:800;color:${NARANJA};}
+.ev-banda-s{font-size:15px;color:#5B6472;margin-top:1px;}
+.mi-yo{display:flex;align-items:center;gap:12px;}
+.mi-avatar{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${NAVY};color:#fff;font-size:20px;font-weight:800;}
+.mi-yo-t{font-size:14px;font-weight:700;color:${GRIS};}
+.mi-yo-n{font-size:20px;font-weight:800;color:${NAVY};line-height:1.15;}
+.mi-yo-c{display:flex;flex-direction:column;align-items:center;line-height:1.05;font-size:13px;font-weight:700;color:${GRIS};}
+.mi-yo-c b{font-size:22px;color:${NAVY};}
 .ag-mas{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1.5px dashed #CBD2DC;color:${NAVY};font-size:17px;font-weight:700;text-decoration:none;margin-bottom:24px;}
 @keyframes msFade{from{opacity:0}to{opacity:1}}
 @keyframes msPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
