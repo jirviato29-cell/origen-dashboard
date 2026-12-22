@@ -65,10 +65,10 @@ export function PreguntaNota({ titulo, notaInicial = '', onGuardar, onCancelar, 
         <div className="ms-nt-f">{titulo}</div>
         <div className="ms-nt-o">
           <I.heart size={22} />
-          <span>Nos gustaría orar por ti.</span>
+          <span>Podemos orar por ti: por tu viaje, por tu familia o por el motivo de tu ausencia.</span>
         </div>
         <div className="ms-nt-s">
-          Si quieres, déjanos una nota. Puede ser un viaje, una visita o un evento especial. Es opcional y tu líder la va a leer.
+          Si gustas, puedes dejarnos una nota. Es opcional y tu líder la va a leer.
         </div>
         <textarea
           className="ms-nt-x"
