@@ -64,7 +64,7 @@ const ROUTE_INFO = {
   '/voluntario/agenda':                 { section: 'Voluntario',         title: 'Eventos de la iglesia', icon: 'church', iconBg: '#E0561A' },
   '/voluntario/calendario':             { section: 'Voluntario',         title: 'Calendario de la iglesia' },
   '/voluntario/configuracion':          { section: 'Voluntario',         title: 'Mi cuenta' },
-  '/avisos':                            { section: 'Avisos',             title: 'Avisos' },
+  '/avisos':                            { section: 'Avisos',             title: 'Avisos', icon: 'bell', iconBg: '#6D4FC2' },
 };
 
 export default function Layout() {
