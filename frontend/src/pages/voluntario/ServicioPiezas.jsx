@@ -33,9 +33,9 @@ export function BotonCambiar({ onClick, enOscuro = false }) {
   );
 }
 
-export function Gracias({ tipo, onClose }) {
-  useEffect(() => { const t = setTimeout(onClose, 2200); return () => clearTimeout(t); }, [onClose]);
+export function Gracias({ tipo, nombre = '', onClose }) {
   const si = tipo === 'si';
+  useEffect(() => { const t = setTimeout(onClose, si ? 5000 : 2500); return () => clearTimeout(t); }, [onClose, si]);
   return (
     <div className="ms-gr" onClick={onClose} role="status" aria-live="polite">
       <div className="ms-gr-b">
@@ -44,8 +44,8 @@ export function Gracias({ tipo, onClose }) {
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </div>
-        <div className="ms-gr-t">{si ? '¡Gracias!' : 'Gracias por avisar'}</div>
-        <div className="ms-gr-s">{si ? 'Ya quedó: vas a servir.' : 'Ya quedó guardado.'}</div>
+        <div className="ms-gr-t">{si ? `¡Gracias${nombre ? `, ${nombre}` : ''}!` : 'Gracias por avisar'}</div>
+        <div className="ms-gr-s">{si ? 'Gracias por tu vida, tu corazón y tu disponibilidad. Juntos construimos la iglesia de Cristo.' : 'Ya quedó guardado.'}</div>
       </div>
     </div>
   );

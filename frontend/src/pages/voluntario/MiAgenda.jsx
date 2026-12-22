@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { useTiposEvento } from '../../context/TiposEventoContext';
 import { voluntarioPuestosApi } from '../../services/api';
 import useDisponibilidadMes, { claveItem, mesDeHoy } from '../../hooks/useDisponibilidadMes';
 import { refrescarInvitaciones } from '../../hooks/useInvitacionesPendientes';
 import { invalidarPuestosNuevos } from '../../hooks/usePuestosNuevos';
-import { NAVY, VERDE, ROJO, fechaTexto, nombreDe, CSS, docesMeses, difMeses } from './servicioComun';
+import { NAVY, VERDE, ROJO, fechaTexto, nombreDe, primerNombre, CSS, docesMeses, difMeses } from './servicioComun';
 import { Gracias, PreguntaNota, SelectorMes, FilaFecha } from './ServicioPiezas';
 
 // "Mi agenda": todos los domingos y eventos del año, mes por mes. El voluntario
@@ -12,6 +13,7 @@ import { Gracias, PreguntaNota, SelectorMes, FilaFecha } from './ServicioPiezas'
 // ("salgo de viaje") que ve su líder. Mismo estilo grande que "Mi servicio".
 
 export default function MiAgenda() {
+  const { userName } = useAuth();
   const { tipoColor = {} } = useTiposEvento() || {};
   const hoyMes = mesDeHoy();
   const disp = useDisponibilidadMes(hoyMes);
@@ -133,7 +135,7 @@ export default function MiAgenda() {
         )}
       </div>
 
-      {gracias && <Gracias tipo={gracias} onClose={() => setGracias(null)} />}
+      {gracias && <Gracias tipo={gracias} nombre={primerNombre(userName)} onClose={() => setGracias(null)} />}
       {pidiendoNota && (
         <PreguntaNota
           titulo={`${nombreDe(pidiendoNota)} · ${fechaTexto(pidiendoNota.fecha)}`}
