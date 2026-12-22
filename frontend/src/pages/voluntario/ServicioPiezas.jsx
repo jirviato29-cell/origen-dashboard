@@ -43,7 +43,7 @@ export function Gracias({ tipo, onClose }) {
           </svg>
         </div>
         <div className="ms-gr-t">{si ? '¡Gracias!' : 'Gracias por avisar'}</div>
-        <div className="ms-gr-s">{si ? 'Ya quedó: vas a servir.' : 'Ya quedó guardado. Tu líder lo verá.'}</div>
+        <div className="ms-gr-s">{si ? 'Ya quedó: vas a servir.' : 'Ya quedó guardado.'}</div>
       </div>
     </div>
   );
@@ -68,7 +68,7 @@ export function PreguntaNota({ titulo, notaInicial = '', onGuardar, onCancelar, 
           <span>Podemos orar por ti: por tu viaje, por tu familia o por el motivo de tu ausencia.</span>
         </div>
         <div className="ms-nt-s">
-          Si gustas, puedes dejarnos una nota. Es opcional y tu líder la va a leer.
+          Si gustas, puedes dejarnos una nota. Es opcional.
         </div>
         <textarea
           className="ms-nt-x"
