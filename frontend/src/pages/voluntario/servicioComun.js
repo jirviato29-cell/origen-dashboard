@@ -103,6 +103,7 @@ export const CSS = `
 .ag-r-f{width:46px;flex-shrink:0;text-align:center;line-height:1.05;}
 .ag-r-f .d{display:block;font-size:13px;font-weight:700;color:${GRIS};}
 .ag-r-f .n{display:block;font-size:24px;font-weight:800;color:${NAVY};}
+.ag-r-f.tinta{border:1.5px solid transparent;border-radius:10px;padding:4px 0;}
 .ag-r-t{flex:1;min-width:0;}
 .ag-r-n{font-size:17px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;}
 .ag-r-n.dom{font-weight:600;color:#3A4656;}

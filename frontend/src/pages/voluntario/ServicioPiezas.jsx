@@ -146,24 +146,33 @@ export function FilaFecha({ it, puesto, respuesta, nota, ocupado, color, onSi, o
   const r = respuesta;
   // La segunda línea solo sale cuando dice algo nuevo (nada de "¿Puedes?" en
   // cada renglón: la pregunta va una sola vez arriba de la lista).
-  const sub = !marcable ? 'Para que lo sepas'
+  const estado = !marcable ? 'Para que lo sepas'
     : puesto ? `Tu lugar: ${puesto.posicion}`
     : cerrado ? (r === 'si' ? 'Dijiste que sí · ya cerró' : r === 'no' ? 'Dijiste que no · ya cerró' : 'Ya cerró')
     : r === 'si' ? 'Sí vas' : r === 'no' ? 'No puedes' : '';
   const esDomingo = it.tipo === 'domingo';
+  // Los domingos van neutros; cada tipo de evento lleva su color (el mismo del
+  // calendario de la iglesia) solo en una raya a la izquierda y el cuadrito de la fecha.
+  const tinta = !esDomingo && color ? color : null;
+  const tipo = !esDomingo && it.tipo_evento ? it.tipo_evento : '';
   const subColor = !marcable || cerrado ? GRIS : r === 'si' ? VERDE : r === 'no' ? ROJO : GRIS;
   return (
-    <div className="ag-r">
-      <div className="ag-r-f">
+    <div className="ag-r" style={tinta ? { boxShadow: `inset 6px 0 0 ${tinta}` } : undefined}>
+      <div className={`ag-r-f ${tinta ? 'tinta' : ''}`} style={tinta ? { background: `${tinta}24`, borderColor: `${tinta}66` } : undefined}>
         <span className="d">{DIAS_CORTO[dow(it.fecha)]}</span>
         <span className="n">{Number(it.fecha.slice(8, 10))}</span>
       </div>
       <div className="ag-r-t">
         <div className={`ag-r-n ${esDomingo ? 'dom' : ''}`}>
-          {!esDomingo && <span className="ag-r-dot" style={{ background: color || '#FF6B2B' }} />}
           {esDomingo ? 'Servicio' : it.nombre}
         </div>
-        {sub && <div className="ag-r-s" style={{ color: subColor }}>{sub}</div>}
+        {(tipo || estado) && (
+          <div className="ag-r-s">
+            {tipo && <span style={{ color: GRIS }}>{tipo}</span>}
+            {tipo && estado && <span style={{ color: GRIS }}> · </span>}
+            {estado && <span style={{ color: subColor }}>{estado}</span>}
+          </div>
+        )}
         {r === 'no' && nota && <div className="ag-r-nota">“{nota}”</div>}
       </div>
       {marcable && (
