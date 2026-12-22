@@ -80,7 +80,7 @@ export function PreguntaNota({ titulo, notaInicial = '', onGuardar, onCancelar, 
         />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
           <button type="button" style={btn(true)} disabled={enviando} onClick={() => onGuardar(nota.trim())}>
-            {nota.trim() ? 'Guardar' : 'Guardar sin nota'}
+            Guardar
           </button>
           <button type="button" disabled={enviando} onClick={onCancelar} style={{
             minHeight: 48, background: 'transparent', border: 'none', cursor: 'pointer',
