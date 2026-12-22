@@ -109,6 +109,12 @@ export const CSS = `
 .ag-r-s{font-size:15px;font-weight:600;margin-top:2px;}
 .ag-r-nota{font-size:14px;color:${GRIS};margin-top:3px;font-style:italic;overflow-wrap:anywhere;}
 .ag-r-b{display:flex;gap:8px;flex-shrink:0;}
+.ag-grupo{display:flex;flex-direction:column;gap:8px;}
+.ag-mes-t{font-size:15px;font-weight:800;color:${GRIS};text-transform:capitalize;padding-left:4px;}
+.ag-r-prox{background:#FFF6F0;}
+.ag-r-prox-t{font-size:13px;font-weight:800;color:#E0561A;margin-bottom:1px;}
+.ag-r-ok{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:#E6F4EC;color:${VERDE};}
+.ag-mas{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1.5px dashed #CBD2DC;color:${NAVY};font-size:17px;font-weight:700;text-decoration:none;margin-bottom:24px;}
 @keyframes msFade{from{opacity:0}to{opacity:1}}
 @keyframes msPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes msDraw{to{stroke-dashoffset:0}}
