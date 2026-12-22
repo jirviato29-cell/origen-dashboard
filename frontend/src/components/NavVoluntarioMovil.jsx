@@ -10,8 +10,8 @@ import useInvitacionesPendientes from '../hooks/useInvitacionesPendientes';
 // muestra los eventos de cada mes.
 
 const TABS = [
-  { to: '/voluntario/servicio',      label: 'Mi servicio', icon: I.home },
-  { to: '/voluntario/agenda',        label: 'Mi agenda',   icon: I.calendar, badge: 'agenda' },
+  { to: '/voluntario/servicio',      label: 'Mi agenda',   icon: I.home },
+  { to: '/voluntario/agenda',        label: 'Eventos',     icon: I.calendar, badge: 'agenda' },
   { to: '/avisos',                   label: 'Avisos',      icon: I.bell, badge: 'avisos' },
   { to: '/voluntario/configuracion', label: 'Mi cuenta',   icon: I.settings },
 ];

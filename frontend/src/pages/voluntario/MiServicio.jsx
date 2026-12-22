@@ -9,12 +9,12 @@ import {
 } from './servicioComun';
 import { BotonRespuesta, BotonCambiar, Gracias, PreguntaNota, NotaGuardada } from './ServicioPiezas';
 
-// "Mi servicio": SOLO los días en que su líder ya le asignó un lugar.
+// "Mi agenda" (antes "Mi servicio"): SOLO los días en que su líder ya le asignó un lugar.
 //   1. La próxima vez que le toca, en una tarjeta grande: fecha, su lugar y
 //      "¿Cuentan contigo?" con Sí / No.
 //   2. Las siguientes veces que le toca, cada una con Sí / No.
-//   3. Si todavía no le toca nada, lo manda a "Mi agenda" para apartar fechas.
-// Apartar domingos y ver los eventos del año vive en "Mi agenda".
+//   3. Si todavía no le toca nada, lo manda a "Eventos de la iglesia" para apartar fechas.
+// Apartar domingos y ver los eventos del año vive en "Eventos de la iglesia".
 // Pensada para adultos mayores en el teléfono: letra grande, botones grandes y
 // el estado siempre con ícono + palabra.
 
@@ -75,7 +75,7 @@ export default function MiServicio() {
     const ocupado = enviando === p.asignacion_id;
     return (
       <div className="ms-hero">
-        <div className="ms-hero-eye">La próxima vez que te toca servir</div>
+        <div className="ms-hero-eye">Tu próxima fecha</div>
         <div className="ms-hero-f">{fechaTexto(p.fecha)}</div>
         <span className="ms-hero-c">{cuandoEs(hoy, p.fecha)}</span>
         <div className="ms-hero-p">
@@ -97,7 +97,7 @@ export default function MiServicio() {
               <span className="c" style={{ background: r === 'si' ? VERDE : 'rgba(255,255,255,.18)' }}>
                 {r === 'si' ? <I.check size={24} /> : <I.x size={24} />}
               </span>
-              {r === 'si' ? 'Sí vas a servir' : 'Dijiste que no puedes'}
+              {r === 'si' ? 'Confirmaste que sí' : 'Dijiste que no puedes'}
             </div>
             {r === 'no' && p.nota && (
               <div style={{ flexBasis: '100%', fontSize: 17, color: '#E4ECF6', lineHeight: 1.4 }}>Tu nota: {p.nota}</div>
@@ -134,7 +134,7 @@ export default function MiServicio() {
           </div>
         ) : (
           <div className="ms-row-e">
-            {r === 'si' && <span className="s" style={{ color: VERDE }}><I.check size={24} /> Sí vas a servir</span>}
+            {r === 'si' && <span className="s" style={{ color: VERDE }}><I.check size={24} /> Confirmaste</span>}
             {r === 'no' && <span className="s" style={{ color: ROJO }}><I.x size={24} /> No puedes</span>}
             {r == null && <span className="s" style={{ color: GRIS }}><I.clock size={22} /> Ya cerró</span>}
             {r && !p.bloqueado && <BotonCambiar onClick={() => setCambiando(c => ({ ...c, [p.asignacion_id]: true }))} />}
@@ -152,7 +152,7 @@ export default function MiServicio() {
 
         <div>
           <h2 className="ms-hola">Hola{primerNombre(userName) ? `, ${primerNombre(userName)}` : ''}</h2>
-          <div className="ms-hola-s">Aquí ves los días que te toca servir.</div>
+          <div className="ms-hola-s">Aquí ves las fechas donde ya tienes un lugar.</div>
         </div>
 
         {error && <div className="ms-err">{error}</div>}
@@ -161,12 +161,12 @@ export default function MiServicio() {
           <div className="ms-cargando">Cargando…</div>
         ) : !proximo ? (
           <div className="ms-row" style={{ gap: 14 }}>
-            <div className="ms-row-n">Todavía no te toca servir</div>
+            <div className="ms-row-n">Todavía no tienes fechas asignadas</div>
             <div className="ms-sec-s" style={{ margin: 0 }}>
-              Cuando tu líder te asigne un lugar, aquí lo vas a ver. Mientras, marca en tu agenda los domingos que sí puedes.
+              Cuando tu líder te asigne un lugar, aquí lo vas a ver. Mientras, marca en Eventos de la iglesia los domingos que sí puedes.
             </div>
             <Link to="/voluntario/agenda" className="ms-link" style={{ marginTop: 0 }}>
-              <I.clock size={22} /> Ir a Mi agenda
+              <I.clock size={22} /> Ir a Eventos de la iglesia
             </Link>
           </div>
         ) : (
@@ -174,13 +174,13 @@ export default function MiServicio() {
             {renderHero(proximo)}
             {siguientes.length > 0 && (
               <section>
-                <h3 className="ms-sec-t">Las siguientes veces que te toca</h3>
+                <h3 className="ms-sec-t">Tus siguientes fechas</h3>
                 <p className="ms-sec-s">Puedes cambiar tu respuesta hasta un día antes.</p>
                 <div className="ms-list">{siguientes.map(renderFila)}</div>
               </section>
             )}
             <Link to="/voluntario/agenda" className="ms-link">
-              <I.clock size={22} /> Apartar más fechas en Mi agenda
+              <I.clock size={22} /> Apartar más fechas en Eventos de la iglesia
             </Link>
           </>
         )}
