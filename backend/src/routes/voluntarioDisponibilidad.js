@@ -155,7 +155,7 @@ router.get('/', async (req, res) => {
 
     // Lo ya respondido por este voluntario en el mes.
     const { rows: marcas } = await pool.query(
-      `SELECT to_char(fecha, 'YYYY-MM-DD') AS fecha, evento_id, estado
+      `SELECT to_char(fecha, 'YYYY-MM-DD') AS fecha, evento_id, estado, nota
          FROM disponibilidad
         WHERE voluntario_id = $1 AND fecha >= $2 AND fecha <= $3`,
       [ctx.voluntarioId, primerDia, ultimoDia]
@@ -163,9 +163,11 @@ router.get('/', async (req, res) => {
 
     const estadoDomingo = new Map();
     const estadoEvento  = new Map();
+    const notaDomingo   = new Map();
+    const notaEvento    = new Map();
     for (const m of marcas) {
-      if (m.evento_id === null) estadoDomingo.set(m.fecha, m.estado);
-      else estadoEvento.set(m.evento_id, m.estado);
+      if (m.evento_id === null) { estadoDomingo.set(m.fecha, m.estado); notaDomingo.set(m.fecha, m.nota); }
+      else { estadoEvento.set(m.evento_id, m.estado); notaEvento.set(m.evento_id, m.nota); }
     }
 
     const dias = [
@@ -175,6 +177,7 @@ router.get('/', async (req, res) => {
         nombre: 'Domingo',
         evento_id: null,
         estado: estadoDomingo.get(fecha) ?? null,
+        nota: notaDomingo.get(fecha) ?? null,
         bloqueado: estaBloqueada(fecha, hoy),
         para_voluntarios: false,
         puede_marcar: true,       // domingos siempre marcables (salvo bloqueo)
@@ -187,6 +190,7 @@ router.get('/', async (req, res) => {
         nombre: e.nombre,
         evento_id: e.id,
         estado: estadoEvento.get(e.id) ?? null,
+        nota: notaEvento.get(e.id) ?? null,
         bloqueado: estaBloqueada(e.fecha, hoy),
         para_voluntarios: e.para_voluntarios === true,
         puede_marcar: e.puede_marcar === true,
@@ -215,6 +219,13 @@ router.post('/', async (req, res) => {
   const fecha  = req.body?.fecha;
   const estado = req.body?.estado;
   const eventoId = req.body?.evento_id ?? null;
+  // Nota opcional ("salgo de viaje"). Solo se guarda cuando dice que no puede.
+  const notaCruda = req.body?.nota;
+  if (notaCruda != null && typeof notaCruda !== 'string') {
+    return res.status(400).json({ error: 'La nota tiene que ser texto' });
+  }
+  const notaLimpia = (notaCruda || '').trim().slice(0, 200);
+  const nota = estado === 'no_disponible' && notaLimpia ? notaLimpia : null;
 
   if (!esFechaISO(fecha)) {
     return res.status(400).json({ error: 'Falta la fecha en formato YYYY-MM-DD' });
@@ -270,20 +281,20 @@ router.post('/', async (req, res) => {
     // UPSERT contra el índice único parcial que corresponda. La inferencia
     // necesita repetir el WHERE del índice para saber cuál usar.
     const sql = eventoId === null
-      ? `INSERT INTO disponibilidad (voluntario_id, fecha, evento_id, estado, campus)
-         VALUES ($1, $2, NULL, $3, $4)
+      ? `INSERT INTO disponibilidad (voluntario_id, fecha, evento_id, estado, campus, nota)
+         VALUES ($1, $2, NULL, $3, $4, $5)
          ON CONFLICT (voluntario_id, fecha) WHERE evento_id IS NULL
-         DO UPDATE SET estado = EXCLUDED.estado, updated_at = now()
-         RETURNING id, to_char(fecha, 'YYYY-MM-DD') AS fecha, evento_id, estado`
-      : `INSERT INTO disponibilidad (voluntario_id, fecha, evento_id, estado, campus)
-         VALUES ($1, $2, $5, $3, $4)
+         DO UPDATE SET estado = EXCLUDED.estado, nota = EXCLUDED.nota, updated_at = now()
+         RETURNING id, to_char(fecha, 'YYYY-MM-DD') AS fecha, evento_id, estado, nota`
+      : `INSERT INTO disponibilidad (voluntario_id, fecha, evento_id, estado, campus, nota)
+         VALUES ($1, $2, $6, $3, $4, $5)
          ON CONFLICT (voluntario_id, evento_id) WHERE evento_id IS NOT NULL
-         DO UPDATE SET estado = EXCLUDED.estado, fecha = EXCLUDED.fecha, updated_at = now()
-         RETURNING id, to_char(fecha, 'YYYY-MM-DD') AS fecha, evento_id, estado`;
+         DO UPDATE SET estado = EXCLUDED.estado, nota = EXCLUDED.nota, fecha = EXCLUDED.fecha, updated_at = now()
+         RETURNING id, to_char(fecha, 'YYYY-MM-DD') AS fecha, evento_id, estado, nota`;
 
     const params = eventoId === null
-      ? [ctx.voluntarioId, fecha, estado, ctx.campus]
-      : [ctx.voluntarioId, fecha, estado, ctx.campus, eventoId];
+      ? [ctx.voluntarioId, fecha, estado, ctx.campus, nota]
+      : [ctx.voluntarioId, fecha, estado, ctx.campus, nota, eventoId];
 
     const { rows } = await pool.query(sql, params);
     return res.json(rows[0]);

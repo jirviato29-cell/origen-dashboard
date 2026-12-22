@@ -39,6 +39,7 @@ import BienvenidaCasaPage from './pages/anfitriones/BienvenidaCasaPage';
 import { LiderVoluntarios, LiderPosiciones, LiderProgramar, LiderTablero, LiderCalendario } from './pages/lider/PanelLider';
 import MiServicio from './pages/voluntario/MiServicio';
 import CalendarioIglesia from './pages/voluntario/CalendarioIglesia';
+import MiAgenda from './pages/voluntario/MiAgenda';
 import LoginVoluntario from './pages/voluntario/LoginVoluntario';
 import Configuracion from './pages/Configuracion';
 import MisAvisos from './pages/avisos/MisAvisos';
@@ -191,6 +192,7 @@ function AppRoutes() {
             Mis puestos; las direcciones viejas llevan ahí. */}
         <Route index element={<Navigate to="/voluntario/servicio" replace />} />
         <Route path="servicio"      element={<MiServicio />} />
+        <Route path="agenda"        element={<MiAgenda />} />
         <Route path="calendario"    element={<CalendarioIglesia />} />
         <Route path="invitaciones"  element={<Navigate to="/voluntario/servicio" replace />} />
         <Route path="puestos"       element={<Navigate to="/voluntario/servicio" replace />} />

@@ -57,18 +57,19 @@ export default function useDisponibilidadMes(mesInicial) {
   const irAMes = (n) => { setCargando(true); setMes(m => sumaMes(m, n)); setEditando({}); };
   const irHoy  = () => { setCargando(true); setMes(mesDeHoy()); setEditando({}); };
 
-  async function marcar(item, estado) {
+  async function marcar(item, estado, nota = '') {
     const clave = claveItem(item);
     setEnviando(clave);
     setError('');
     try {
       await voluntarioDisponibilidadApi.marcar({
-        fecha: item.fecha, evento_id: item.evento_id, estado,
+        fecha: item.fecha, evento_id: item.evento_id, estado, nota: nota || undefined,
       });
       setData(d => ({
         ...d,
         dias: d.dias.map(x =>
-          x.fecha === item.fecha && x.evento_id === item.evento_id ? { ...x, estado } : x),
+          x.fecha === item.fecha && x.evento_id === item.evento_id
+            ? { ...x, estado, nota: estado === 'no_disponible' && nota ? nota : null } : x),
       }));
       setEditando(e => { const n = { ...e }; delete n[clave]; return n; });
       return true;
