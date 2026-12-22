@@ -110,9 +110,12 @@ export default function MiServicio() {
     return { r, texto: `Tu lugar: ${p.posicion || 'por confirmar'} · ${estado}`, color: r === 'si' ? VERDE : r === 'no' ? ROJO : GRIS };
   }
 
-  function botones(f) {
+  // A la derecha solo van botones cuando hay algo que contestar (un puesto del
+  // líder). Lo agendado no lleva palomita, para no confundirse con el ✓ de
+  // Eventos: en la próxima fecha no va nada y en las demás cuánto falta.
+  function botones(f, conCuanto) {
     const p = f.puesto;
-    if (!p) return <span className="mi-ok" aria-label="Agendado"><I.check size={22} /></span>;
+    if (!p) return conCuanto ? <span className="mi-cuando">{cuandoEs(hoy, f.fecha)}</span> : null;
     const r = respuestaDe(p);
     const off = p.bloqueado || enviando === p.asignacion_id;
     return (
@@ -139,7 +142,7 @@ export default function MiServicio() {
             <div className="mi-prox-s" style={{ color: e.r === 'si' ? '#7FE0A8' : e.r === 'no' ? '#FFB3AE' : '#C9D4E3' }}>{e.texto}</div>
             {p && e.r === 'no' && p.nota && <div className="mi-prox-nota">“{p.nota}”</div>}
           </div>
-          {botones(f)}
+          {botones(f, false)}
         </div>
       </div>
     );
@@ -160,7 +163,7 @@ export default function MiServicio() {
           <div className="mi-r-s" style={{ color: e.color }}>{e.texto}</div>
           {p && e.r === 'no' && p.nota && <div className="ag-r-nota">“{p.nota}”</div>}
         </div>
-        {botones(f)}
+        {botones(f, true)}
       </div>
     );
   }

@@ -128,7 +128,7 @@ export const CSS = `
 .mi-r{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1.5px solid #D8E0EB;border-left:5px solid ${NAVY};border-radius:14px;}
 .mi-r-n{font-size:17px;font-weight:700;line-height:1.25;color:${NAVY};overflow-wrap:anywhere;}
 .mi-r-s{font-size:15px;font-weight:600;margin-top:2px;}
-.mi-ok{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${VERDE};color:#fff;}
+.mi-cuando{flex-shrink:0;font-size:14px;font-weight:700;color:#5B6B82;text-align:right;max-width:84px;line-height:1.2;}
 .ev-banda{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#FFF3EB;border:1.5px solid #FFD9C2;}
 .ev-ico{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${NARANJA};color:#fff;}
 .ev-banda-t{font-size:17px;font-weight:800;color:${NARANJA};}
