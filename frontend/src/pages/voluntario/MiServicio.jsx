@@ -186,7 +186,7 @@ export default function MiServicio() {
         )}
       </div>
 
-      {gracias && <Gracias tipo={gracias} onClose={() => setGracias(null)} />}
+      {gracias && <Gracias tipo={gracias} nombre={primerNombre(userName)} onClose={() => setGracias(null)} />}
       {pidiendoNota && (
         <PreguntaNota
           titulo={`${nombreServicio(pidiendoNota)} · ${fechaTexto(pidiendoNota.fecha)}`}
