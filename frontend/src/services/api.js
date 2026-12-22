@@ -289,6 +289,11 @@ export const avisosApi = {
   destinatarios: (params)  => http.get('/avisos/destinatarios', { params }),
   enviar:        (body)    => http.post('/avisos', body),
   lectores:      (id)      => http.get(`/avisos/${id}/lectores`),
+  subirImagen:   (file)    => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return http.post('/avisos/imagen', fd);
+  },
 };
 
 // ─── Mis avisos (voluntario / líder) ──────────────────────────────────────────

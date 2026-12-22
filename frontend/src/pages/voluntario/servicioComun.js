@@ -111,6 +111,10 @@ export const CSS = `
 .ag-r-s{font-size:15px;font-weight:600;margin-top:2px;}
 .ag-r-nota{font-size:14px;color:${GRIS};margin-top:3px;font-style:italic;overflow-wrap:anywhere;}
 .ag-r-b{display:flex;gap:8px;flex-shrink:0;}
+.ag-r-img{all:unset;cursor:pointer;margin-top:5px;font-size:15px;font-weight:800;color:#E0561A;text-decoration:underline;text-underline-offset:3px;}
+.ag-img-fondo{position:fixed;inset:0;z-index:1000;background:rgba(8,16,30,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;}
+.ag-img-fondo img{max-width:100%;max-height:78vh;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.4);}
+.ag-img-cerrar{min-height:52px;padding:0 28px;border-radius:14px;border:none;background:#fff;color:#112540;font-size:18px;font-weight:800;cursor:pointer;}
 .ag-grupo{display:flex;flex-direction:column;gap:8px;}
 .ag-mes-t{font-size:15px;font-weight:800;color:${GRIS};text-transform:capitalize;padding-left:4px;}
 .mi-prox{background:linear-gradient(160deg,#13294B 0%,#0B1A2F 100%);color:#fff;border-radius:18px;padding:14px 14px 14px 14px;box-shadow:0 6px 18px rgba(11,26,47,.18);}

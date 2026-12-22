@@ -141,6 +141,7 @@ export function BotonRedondo({ si, lleno, onClick, disabled }) {
 // contestó, su respuesta queda llena y puede tocar la otra para cambiarla.
 // Los eventos que no son de su servicio salen sin botones, solo para que los sepa.
 export function FilaFecha({ it, puesto, respuesta, nota, ocupado, color, onSi, onNo }) {
+  const [verImg, setVerImg] = useState(false);
   const marcable = it.tipo === 'domingo' || it.puede_marcar;
   const cerrado = it.bloqueado;
   const r = respuesta;
@@ -174,11 +175,20 @@ export function FilaFecha({ it, puesto, respuesta, nota, ocupado, color, onSi, o
           </div>
         )}
         {r === 'no' && nota && <div className="ag-r-nota">“{nota}”</div>}
+        {it.imagen_url && (
+          <button type="button" className="ag-r-img" onClick={() => setVerImg(true)}>Ver imagen del evento</button>
+        )}
       </div>
       {marcable && (
         <div className="ag-r-b">
           <BotonRedondo si lleno={r === 'si'} disabled={cerrado || ocupado} onClick={() => r !== 'si' && onSi()} />
           <BotonRedondo si={false} lleno={r === 'no'} disabled={cerrado || ocupado} onClick={onNo} />
+        </div>
+      )}
+      {verImg && (
+        <div className="ag-img-fondo" role="dialog" aria-label={it.nombre} onClick={() => setVerImg(false)}>
+          <img src={it.imagen_url} alt={it.nombre} />
+          <button type="button" className="ag-img-cerrar" onClick={() => setVerImg(false)}>Cerrar</button>
         </div>
       )}
     </div>

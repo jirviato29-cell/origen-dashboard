@@ -52,6 +52,26 @@ function categoriaDe(min) {
   return { key, label: min || 'General', ...CATS[key] };
 }
 
+// Avisos con imagen de un evento que todavía no pasa (o, sin evento, de los
+// últimos 30 días), del evento más próximo al más lejano.
+function flyersDe(avisos) {
+  const hoy = new Date();
+  const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+  const hace30 = hoy.getTime() - 30 * 86400000;
+  return avisos
+    .filter((a) => a.imagen_url && (a.evento_fecha ? a.evento_fecha >= hoyISO : new Date(a.created_at).getTime() >= hace30))
+    .sort((x, y) => ((x.evento_fecha || '9999') < (y.evento_fecha || '9999') ? -1 : 1));
+}
+
+// "2026-12-24" → "Jue 24 dic" para la etiqueta del flyer.
+const DIAS3 = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const MESES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function fechaEvento(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return `${DIAS3[dow]} ${d} ${MESES3[m - 1]}`;
+}
+
 // Iniciales para el avatar del remitente ("Pastor Daniel" → "PD").
 function iniciales(nombre) {
   const partes = (nombre || '').trim().split(/\s+/).filter(Boolean);
@@ -177,6 +197,16 @@ const CSS = `
 .ma-act.del:hover{background:#D23B36;border-color:#D23B36;color:#fff}
 
 .ma-msg{color:#5B6675;font-size:15px;padding:18px 4px}
+.ma-flyers{display:flex;flex-direction:column;gap:14px;margin-bottom:6px}
+.ma-flyers-t{font-size:16px;font-weight:800;color:#5B6675;padding-left:2px}
+.ma-flyer{all:unset;cursor:pointer;display:block;background:#fff;border:1.5px solid #E2E6EC;border-radius:18px;overflow:hidden;max-width:560px;width:100%;box-sizing:border-box}
+.ma-flyer-img{position:relative;display:block;background:#EEF1F5}
+.ma-flyer-img img{display:block;width:100%;max-height:420px;object-fit:cover}
+.ma-flyer-chip{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.94);color:var(--ma-primary);font-size:14px;font-weight:800;padding:6px 11px;border-radius:999px}
+.ma-flyer-new{position:absolute;top:12px;right:12px;background:var(--ma-accent);color:var(--ma-accent-fg);font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px}
+.ma-flyer-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.ma-flyer-pie .t{font-size:17px;font-weight:800;color:var(--ma-primary)}
+.ma-flyer-pie .v{font-size:15px;font-weight:800;color:var(--ma-accent-ink);white-space:nowrap}
 .ma-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:48px 20px;
   border:1px dashed #D8DEE6;border-radius:16px;background:#FBFCFD;color:#5B6675}
 `;
@@ -205,12 +235,19 @@ export default function MisAvisos() {
     return [...vistas.values()];
   }, [avisos]);
 
+  // Flyers: avisos con imagen de un evento que todavía no pasa (o, sin evento,
+  // de los últimos 30 días). Van grandes arriba, del más próximo al más lejano,
+  // y ya no se repiten en la lista de abajo.
+  const flyers = useMemo(() => flyersDe(avisos), [avisos]);
+  const idsFlyer = useMemo(() => new Set(flyers.map((a) => a.id)), [flyers]);
+
   const visibles = useMemo(() => {
-    if (filtro === 'todos')  return avisos;
-    if (filtro === 'sin')    return avisos.filter((a) => !a.visto);
-    if (filtro === 'leidos') return avisos.filter((a) => a.visto);
-    return avisos.filter((a) => categoriaDe(a.ministerio_nombre).label === filtro);
-  }, [avisos, filtro]);
+    const sinFlyer = avisos.filter((a) => !idsFlyer.has(a.id));
+    if (filtro === 'todos')  return sinFlyer;
+    if (filtro === 'sin')    return sinFlyer.filter((a) => !a.visto);
+    if (filtro === 'leidos') return sinFlyer.filter((a) => a.visto);
+    return sinFlyer.filter((a) => categoriaDe(a.ministerio_nombre).label === filtro);
+  }, [avisos, filtro, idsFlyer]);
 
   function marcarLeido(a) {
     if (a.visto) return;
@@ -283,6 +320,26 @@ export default function MisAvisos() {
         </div>
       </div>
 
+      {/* Flyers de los próximos eventos */}
+      {flyers.length > 0 && (
+        <section className="ma-flyers">
+          <div className="ma-flyers-t">Próximos eventos</div>
+          {flyers.map((a) => (
+            <button key={a.id} type="button" className="ma-flyer" onClick={() => navigate(`/avisos/${a.id}`)}>
+              <span className="ma-flyer-img">
+                <img src={a.imagen_url} alt={a.titulo} loading="lazy" />
+                {a.evento_fecha && <span className="ma-flyer-chip">{fechaEvento(a.evento_fecha)}</span>}
+                {!a.visto && <span className="ma-flyer-new">Nuevo</span>}
+              </span>
+              <span className="ma-flyer-pie">
+                <span className="t">{a.titulo}</span>
+                <span className="v">Ver</span>
+              </span>
+            </button>
+          ))}
+        </section>
+      )}
+
       {/* Filtros */}
       {!cargando && avisos.length > 0 && (
         <div className="ma-filters">
@@ -318,7 +375,7 @@ export default function MisAvisos() {
           <div style={{ fontSize: 15 }}>Cuando el equipo envíe un aviso, aparecerá aquí.</div>
         </div>
       ) : visibles.length === 0 ? (
-        <div className="ma-msg">No hay avisos en este filtro.</div>
+        flyers.length > 0 && filtro === 'todos' ? null : <div className="ma-msg">No hay avisos en este filtro.</div>
       ) : (
         <div className="ma-grid">
           {visibles.map((a) => {

@@ -111,10 +111,25 @@ export default function AvisoDetalle() {
             {aviso.ministerio_nombre ? ` · ${aviso.ministerio_nombre}` : ''}
           </div>
 
-          <div style={{
-            fontSize: 15, color: '#2B333F', lineHeight: 1.6, whiteSpace: 'pre-wrap',
-            borderTop: '1px solid #EEF1F5', paddingTop: 12,
-          }}>{aviso.texto}</div>
+          {aviso.evento_nombre && (
+            <div style={{ fontSize: 15, fontWeight: 700, color: tema.primary }}>
+              Evento: {aviso.evento_nombre}
+            </div>
+          )}
+
+          {aviso.imagen_url && (
+            <a href={aviso.imagen_url} target="_blank" rel="noopener noreferrer" title="Abrir la imagen completa"
+              style={{ display: 'block', borderRadius: 12, overflow: 'hidden', border: '1px solid #EEF1F5', background: '#F4F6F9' }}>
+              <img src={aviso.imagen_url} alt={aviso.titulo} style={{ display: 'block', width: '100%', height: 'auto' }} />
+            </a>
+          )}
+
+          {aviso.texto && (
+            <div style={{
+              fontSize: 15, color: '#2B333F', lineHeight: 1.6, whiteSpace: 'pre-wrap',
+              borderTop: '1px solid #EEF1F5', paddingTop: 12,
+            }}>{aviso.texto}</div>
+          )}
         </article>
       )}
     </div>
