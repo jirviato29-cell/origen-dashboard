@@ -44,6 +44,7 @@ const CSS = `
 .rv-staff{margin-top:10px;}
 .rv-staff:first-of-type{margin-top:0;}
 .rv-staff-t{display:block;font-size:17px;font-weight:600;color:#33404F;margin:16px 0 6px;}
+.rv-llamado{margin:4px 0 24px;padding:18px 16px;border-radius:16px;background:#FFF4EE;border:2px solid #FFD9C4;}
 .rv-chips{display:flex;flex-wrap:wrap;gap:10px;}
 .rv-chip{min-height:52px;padding:10px 18px;border-radius:999px;border:2px solid #CBD2DC;background:#fff;font-size:18px;font-weight:600;color:${NAVY_900};cursor:pointer;font-family:inherit;}
 .rv-chip.on{background:${NAVY_900};border-color:${NAVY_900};color:#fff;}
@@ -73,6 +74,7 @@ const VACIO = {
   nombre: '', apodo: '', whatsapp: '', cumpleanos: '', correo: '',
   ministerio_ids: [], asiste_desde: '', bautizado: null, iglesia_bautizo: '', es_menor: false,
   tutor_nombre: '', tutor_whatsapp: '', comentario: '', sitio_web: '',
+  interes: '', interes_otra_area: '', interes_porque: '',
 };
 
 export default function RegistroVoluntario() {
@@ -121,7 +123,12 @@ export default function RegistroVoluntario() {
     setEnviando(true);
     setError('');
     try {
-      await registroVoluntarioApi.enviar(campus, form);
+      const { interes, ...resto } = form;
+      await registroVoluntarioApi.enviar(campus, {
+        ...resto,
+        interes_ministerio_id: interes && interes !== 'otra' ? Number(interes) : null,
+        interes_otra: interes === 'otra',
+      });
       setListo(true);
       window.scrollTo(0, 0);
     } catch (err) {
@@ -289,6 +296,33 @@ export default function RegistroVoluntario() {
                 <textarea id="rv-coment" className="rv-area" value={form.comentario} onChange={set('comentario')}
                   maxLength={500} />
               </div>
+
+              {info.ministerios.length > 0 && (
+                <div className="rv-llamado">
+                  <label className="rv-label" htmlFor="rv-interes">
+                    ¿Te gustaría o sientes el llamado de participar en otro staff o área de la iglesia? <span className="rv-opt">(si quieres)</span>
+                  </label>
+                  <select id="rv-interes" className="rv-select" value={form.interes}
+                    onChange={(e) => { const v = e.target.value; setForm(f => ({ ...f, interes: v, ...(v ? {} : { interes_otra_area: '', interes_porque: '' }) })); }}>
+                    <option value="">No por ahora</option>
+                    {info.ministerios
+                      .filter(m => !form.ministerio_ids.includes(Number(m.id)))
+                      .map(m => <option key={m.id} value={m.id}>{nombreCorto(m.nombre)}</option>)}
+                    <option value="otra">Otra área de la iglesia</option>
+                  </select>
+                  {form.interes === 'otra' && (
+                    <input className="rv-input" style={{ marginTop: 10 }} value={form.interes_otra_area} onChange={set('interes_otra_area')}
+                      maxLength={120} placeholder="¿Cuál área?" aria-label="¿Cuál área?" />
+                  )}
+                  {form.interes && (
+                    <div style={{ marginTop: 14 }}>
+                      <label className="rv-label" htmlFor="rv-porque">Nos gustaría que nos compartas por qué</label>
+                      <textarea id="rv-porque" className="rv-area" value={form.interes_porque} onChange={set('interes_porque')}
+                        maxLength={500} />
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Campo trampa: una persona no lo ve; un robot lo llena. */}
               <div className="rv-trap" aria-hidden="true">

@@ -83,6 +83,12 @@ router.post('/:campus', async (req, res) => {
   const whatsapp = soloDigitos(req.body?.whatsapp).slice(-10);
   const correo   = texto(req.body?.correo, 120) || null;
   const comentario = texto(req.body?.comentario, 500) || null;
+  // El llamado a otro staff o área: todo opcional.
+  const interesId = Number.isInteger(Number(req.body?.interes_ministerio_id)) && Number(req.body?.interes_ministerio_id) > 0
+    ? Number(req.body.interes_ministerio_id) : null;
+  const interesOtra = interesId ? null : (texto(req.body?.interes_otra_area, 120) || null);
+  const interesPorque = (interesId || interesOtra || req.body?.interes_otra === true)
+    ? (texto(req.body?.interes_porque, 500) || null) : null;
   const asiste   = ASISTE.includes(req.body?.asiste_desde) ? req.body.asiste_desde : null;
   const esMenor  = req.body?.es_menor === true;
   const bautizado = typeof req.body?.bautizado === 'boolean' ? req.body.bautizado : null;
@@ -122,14 +128,23 @@ router.post('/:campus', async (req, res) => {
       const ok = new Set(rows.map(r => Number(r.id)));
       idsValidos = ministerioIds.filter(id => ok.has(id));
     }
+    let interesValido = null;
+    if (interesId) {
+      const { rows } = await pool.query(
+        'SELECT id FROM ministerios WHERE campus = $1 AND id = $2', [campus, interesId]
+      );
+      interesValido = rows.length ? interesId : null;
+    }
 
     await pool.query(
       `INSERT INTO solicitudes_voluntario
          (campus, nombre, apodo, whatsapp, cumpleanos, correo, ministerio_ids,
-          asiste_desde, bautizado, iglesia_bautizo, es_menor, tutor_nombre, tutor_whatsapp, comentario)
-       VALUES ($1,$2,$3,$4,$5,$6,$7::bigint[],$8,$9,$10,$11,$12,$13,$14)`,
+          asiste_desde, bautizado, iglesia_bautizo, es_menor, tutor_nombre, tutor_whatsapp, comentario,
+          interes_ministerio_id, interes_otra_area, interes_porque)
+       VALUES ($1,$2,$3,$4,$5,$6,$7::bigint[],$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
       [campus, nombre, apodo, whatsapp, cumpleanos, correo, idsValidos,
-       asiste, bautizado, iglesiaBautizo, esMenor, tutorNombre, tutorWhatsapp, comentario]
+       asiste, bautizado, iglesiaBautizo, esMenor, tutorNombre, tutorWhatsapp, comentario,
+       interesValido, interesOtra, interesPorque]
     );
     return res.status(201).json({ ok: true });
   } catch (err) {

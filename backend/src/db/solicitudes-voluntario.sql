@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS solicitudes_voluntario (
   tutor_nombre    text,
   tutor_whatsapp  text,
   comentario      text,
+  -- ¿Le gustaría o siente el llamado de servir en otro staff o área? (opcional)
+  interes_ministerio_id bigint REFERENCES ministerios(id) ON DELETE SET NULL,
+  interes_otra_area     text,                    -- si escogió "otra área de la iglesia"
+  interes_porque        text,                    -- por qué
   estado          text        NOT NULL DEFAULT 'pendiente'
                   CHECK (estado IN ('pendiente', 'aprobada', 'rechazada')),
   revisado_por    integer     REFERENCES usuarios(id),
@@ -31,6 +35,11 @@ CREATE TABLE IF NOT EXISTS solicitudes_voluntario (
   voluntario_id   integer     REFERENCES voluntarios(id),
   created_at      timestamptz NOT NULL DEFAULT now()
 );
+
+-- Si la tabla ya existía de antes, agrega los campos del llamado.
+ALTER TABLE solicitudes_voluntario ADD COLUMN IF NOT EXISTS interes_ministerio_id bigint REFERENCES ministerios(id) ON DELETE SET NULL;
+ALTER TABLE solicitudes_voluntario ADD COLUMN IF NOT EXISTS interes_otra_area text;
+ALTER TABLE solicitudes_voluntario ADD COLUMN IF NOT EXISTS interes_porque text;
 
 CREATE INDEX IF NOT EXISTS idx_solicitudes_voluntario_pendientes
   ON solicitudes_voluntario (campus, created_at DESC)

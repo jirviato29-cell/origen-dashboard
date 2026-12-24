@@ -150,11 +150,14 @@ export default function SolicitudesVoluntario() {
               <div className="sv-name">{s.nombre} <span style={{ fontWeight: 500, color: '#5B6676' }}>· “{s.apodo}”</span></div>
               <div className="sv-meta">
                 WhatsApp {s.whatsapp}
-                {s.ministerios?.length > 0 && <> · Quiere servir en: {s.ministerios.join(', ')}</>}
+                {s.ministerios?.length > 0 && <> · Sirve en: {s.ministerios.join(', ')}</>}
                 {s.asiste_desde && <> · {ASISTE[s.asiste_desde]}</>}
                 {s.bautizado === true && <> · Bautizado{s.iglesia_bautizo ? ` en ${s.iglesia_bautizo}` : ''}</>}
                 {s.bautizado === false && <> · Todavía no se bautiza</>}
                 {s.es_menor && <><br />Menor de edad. Tutor: {s.tutor_nombre} ({s.tutor_whatsapp})</>}
+                {(s.interes_ministerio || s.interes_otra_area || s.interes_porque) && (
+                  <><br />Le gustaría servir en: {s.interes_ministerio || s.interes_otra_area || 'otra área'}{s.interes_porque ? ` · “${s.interes_porque}”` : ''}</>
+                )}
                 {s.comentario && <><br />“{s.comentario}”</>}
               </div>
               <div className="sv-acc">
