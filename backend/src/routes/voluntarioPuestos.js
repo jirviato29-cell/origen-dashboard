@@ -66,7 +66,8 @@ router.get('/', async (req, res) => {
          p.descripcion                                     AS descripcion,
          m.nombre                                          AS ministerio,
          a.estado_confirmacion                             AS estado_confirmacion,
-         a.visto_por_voluntario                            AS visto_por_voluntario
+         a.visto_por_voluntario                            AS visto_por_voluntario,
+         a.nota_voluntario                                 AS nota
        FROM asignaciones a
        LEFT JOIN calendario_eventos e ON e.id = a.evento_id
        LEFT JOIN tipos_evento t
@@ -143,7 +144,13 @@ router.post('/:asignacionId/confirmar', async (req, res) => {
   try {
     const voluntarioId = req.authVoluntario.voluntario_id;   // del TOKEN, no del cliente
     const asignacionId = Number.parseInt(req.params.asignacionId, 10);
-    const { estado } = req.body || {};
+    const { estado, nota: notaCruda } = req.body || {};
+    if (notaCruda != null && typeof notaCruda !== 'string') {
+      return res.status(400).json({ error: 'La nota tiene que ser texto' });
+    }
+    // Nota opcional ("salgo de viaje"). Solo cuando dice que no puede.
+    const notaLimpia = (notaCruda || '').trim().slice(0, 200);
+    const nota = estado === 'rechazado' && notaLimpia ? notaLimpia : null;
 
     if (!Number.isInteger(asignacionId) || asignacionId <= 0) {
       return res.status(400).json({ error: 'Asignación inválida' });
@@ -173,12 +180,13 @@ router.post('/:asignacionId/confirmar', async (req, res) => {
 
     const { rows } = await pool.query(
       `UPDATE asignaciones
-          SET estado_confirmacion = $1, updated_at = now()
+          SET estado_confirmacion = $1, nota_voluntario = $4, updated_at = now()
         WHERE id = $2 AND voluntario_id = $3
         RETURNING id AS asignacion_id,
                   to_char(fecha, 'YYYY-MM-DD') AS fecha,
-                  estado_confirmacion`,
-      [estado, asignacionId, voluntarioId]
+                  estado_confirmacion,
+                  nota_voluntario AS nota`,
+      [estado, asignacionId, voluntarioId, nota]
     );
 
     const asignacion = { ...rows[0], bloqueado: estaBloqueada(rows[0].fecha, hoyMexico()) };

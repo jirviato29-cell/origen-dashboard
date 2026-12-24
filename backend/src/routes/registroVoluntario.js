@@ -56,7 +56,7 @@ router.get('/:campus', async (req, res) => {
     );
     if (!c.length) return res.status(404).json({ error: 'Esta liga no es válida' });
     const { rows: ministerios } = await pool.query(
-      'SELECT id, nombre FROM ministerios WHERE campus = $1 ORDER BY nombre',
+      "SELECT id, nombre FROM ministerios WHERE campus = $1 ORDER BY regexp_replace(nombre, '^Staff (de )?', '', 'i')",
       [campus]
     );
     return res.json({ campus: c[0], ministerios });

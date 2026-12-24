@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { temaCampus as temaCampusCentral } from '../../theme/campusTema';
-import { avisosApi } from '../../services/api';
+import { avisosApi, calendarioApi } from '../../services/api';
 import { useMinisterios } from '../../context/MinisteriosContext';
 import Modal from '../../components/Modal';
 import { I } from '../../components/Icons';
@@ -81,6 +81,11 @@ export default function Avisos() {
 
   const [titulo, setTitulo]   = useState('');
   const [mensaje, setMensaje] = useState('');
+  // Imagen del evento (flyer): se sube al elegirla y el aviso guarda su URL.
+  const [imagenUrl, setImagenUrl] = useState('');
+  const [subiendo, setSubiendo]   = useState(false);
+  const [eventoId, setEventoId]   = useState('');
+  const [eventos, setEventos]     = useState([]);
   // El campus del aviso lo pone el backend (el campus activo). Los 3 campus son
   // independientes: cada quien solo manda al suyo, por eso ya no se elige aquí.
   const [ministerioId, setMinisterioId] = useState('');       // '' = todos
@@ -110,7 +115,7 @@ export default function Avisos() {
 
   const restantesMsg = MAX_MENSAJE - mensaje.length;
   const restantesTit = MAX_TITULO - titulo.length;
-  const formListo = titulo.trim().length > 0 && mensaje.trim().length > 0;
+  const formListo = titulo.trim().length > 0 && (mensaje.trim().length > 0 || !!imagenUrl) && !subiendo;
 
   const listaMin = useMemo(
     () => (Array.isArray(ministerios) ? ministerios : []),
@@ -144,6 +149,42 @@ export default function Avisos() {
     return () => { vivo = false; };
   }, []);
 
+  // Eventos de hoy en adelante (este año y el que sigue) para ligar el flyer.
+  useEffect(() => {
+    let vivo = true;
+    const hoy = new Date();
+    const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+    Promise.all([hoy.getFullYear(), hoy.getFullYear() + 1].map((year) => calendarioApi.getAll({ year }).catch(() => ({ data: [] }))))
+      .then((rs) => {
+        if (!vivo) return;
+        const todos = rs.flatMap((r) => (Array.isArray(r.data) ? r.data : []))
+          .map((e) => ({ id: e.id, nombre: e.nombre, fecha: String(e.fecha || '').slice(0, 10) }))
+          .filter((e) => e.fecha >= hoyISO)
+          .sort((a, b) => (a.fecha < b.fecha ? -1 : 1))
+          .slice(0, 60);
+        setEventos(todos);
+      });
+    return () => { vivo = false; };
+  }, []);
+
+  async function elegirImagen(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError('Elige una imagen JPG, PNG o WEBP.'); return; }
+    if (file.size > 5 * 1024 * 1024) { setError('La imagen pasa de 5 MB. Elige una más ligera.'); return; }
+    setError('');
+    setSubiendo(true);
+    try {
+      const { data } = await avisosApi.subirImagen(file);
+      setImagenUrl(data?.url || '');
+    } catch (err) {
+      setError(err?.response?.data?.error || 'No se pudo subir la imagen.');
+    } finally {
+      setSubiendo(false);
+    }
+  }
+
   function mostrarToast(msg) {
     setToast(msg);
     setTimeout(() => setToast(''), 4000);
@@ -152,7 +193,7 @@ export default function Avisos() {
   // Paso 1: calcula destinatarios y abre el modal de confirmación.
   async function pedirConfirmacion() {
     setError('');
-    if (!formListo) { setError('Escribe un título y un mensaje.'); return; }
+    if (!formListo) { setError(subiendo ? 'Espera a que termine de subir la imagen.' : 'Escribe un título y un mensaje, o agrega una imagen.'); return; }
     setCalculando(true);
     try {
       const { data } = await avisosApi.destinatarios({
@@ -177,13 +218,15 @@ export default function Avisos() {
         mensaje: mensaje.trim(),
         ministerio_id: ministerioId ? Number(ministerioId) : null,
         tipo_destinatario: tipo,
+        imagen_url: imagenUrl || null,
+        evento_id: eventoId ? Number(eventoId) : null,
       });
       setConfirm(null);
       mostrarToast(
         `Aviso enviado · ${data.total_entregados}/${data.total_destinatarios} entregados` +
         (data.total_fallidos ? ` · ${data.total_fallidos} sin entregar` : '')
       );
-      setTitulo(''); setMensaje('');
+      setTitulo(''); setMensaje(''); setImagenUrl(''); setEventoId('');
       cargarHistorial();
     } catch (err) {
       setError(err?.response?.data?.error || 'No se pudo enviar el aviso.');
@@ -225,6 +268,50 @@ export default function Avisos() {
           </div>
 
           <div>
+            <label style={labelStyle}>Imagen del evento (opcional)</label>
+            {imagenUrl ? (
+              <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid #E4E8EE' }}>
+                <img src={imagenUrl} alt="Imagen del aviso" style={{ display: 'block', width: '100%', maxHeight: 260, objectFit: 'cover' }} />
+                <div style={{ position: 'absolute', right: 8, bottom: 8, display: 'flex', gap: 6 }}>
+                  <label style={{ background: '#fff', color: tema.primary, fontWeight: 700, fontSize: 13, padding: '6px 12px', borderRadius: 999, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,.15)' }}>
+                    Cambiar
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={elegirImagen} style={{ display: 'none' }} />
+                  </label>
+                  <button type="button" onClick={() => setImagenUrl('')}
+                    style={{ background: '#fff', color: '#D23B36', fontWeight: 700, fontSize: 13, padding: '6px 12px', borderRadius: 999, border: 'none', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,.15)' }}>
+                    Quitar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label style={{
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '18px 12px',
+                border: '2px dashed #C3CCD8', borderRadius: 12, cursor: subiendo ? 'wait' : 'pointer', textAlign: 'center',
+                color: '#5B6472', fontSize: 13.5, background: '#FAFBFC',
+              }}>
+                <span style={{ fontSize: 15, fontWeight: 800, color: tema.primary }}>
+                  {subiendo ? 'Subiendo imagen…' : 'Toca para elegir una foto'}
+                </span>
+                JPG, PNG o WEBP, hasta 5 MB. Sale grande en Avisos del voluntario.
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={elegirImagen} disabled={subiendo} style={{ display: 'none' }} />
+              </label>
+            )}
+          </div>
+
+          <div>
+            <label style={labelStyle}>¿De qué evento es? (opcional)</label>
+            <select value={eventoId} onChange={(e) => setEventoId(e.target.value)} style={fieldStyle}>
+              <option value="">Ninguno</option>
+              {eventos.map((ev) => (
+                <option key={ev.id} value={ev.id}>{ev.fecha.split('-').reverse().join('/')} · {ev.nombre}</option>
+              ))}
+            </select>
+            <div style={{ fontSize: 11.5, color: '#A3ABB6', marginTop: 4 }}>
+              Si eliges el evento, la imagen también sale en Eventos de la iglesia.
+            </div>
+          </div>
+
+          <div>
             <label style={labelStyle}>Título</label>
             <input
               type="text"
@@ -240,7 +327,7 @@ export default function Avisos() {
           </div>
 
           <div>
-            <label style={labelStyle}>Mensaje</label>
+            <label style={labelStyle}>Mensaje{imagenUrl ? ' (opcional)' : ''}</label>
             <textarea
               value={mensaje}
               maxLength={MAX_MENSAJE}

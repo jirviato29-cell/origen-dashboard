@@ -15,7 +15,7 @@ import { FONT, temaCampus, fmtFechaCorta } from './avisosTema';
 // teléfono: texto y toques grandes, y el estado NUNCA depende solo del color
 // (punto naranja + etiqueta de texto para "sin leer", tacha verde para "leído").
 //
-// Banner con el conteo de no leídos · filtros (todos / sin leer / leídos y por
+// Línea con los no leídos (solo si hay) · filtros (todos / sin leer / leídos y por
 // categoría) · cuadrícula de 3 columnas que baja a 1 en el celular. Cada tarjeta
 // lleva barra de color por categoría, etiqueta, fecha, título, adelanto (3
 // líneas), remitente y las acciones "Marcar leído" y eliminar.
@@ -50,6 +50,26 @@ function claveCategoria(min) {
 function categoriaDe(min) {
   const key = claveCategoria(min);
   return { key, label: min || 'General', ...CATS[key] };
+}
+
+// Avisos con imagen de un evento que todavía no pasa (o, sin evento, de los
+// últimos 30 días), del evento más próximo al más lejano.
+function flyersDe(avisos) {
+  const hoy = new Date();
+  const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+  const hace30 = hoy.getTime() - 30 * 86400000;
+  return avisos
+    .filter((a) => a.imagen_url && (a.evento_fecha ? a.evento_fecha >= hoyISO : new Date(a.created_at).getTime() >= hace30))
+    .sort((x, y) => ((x.evento_fecha || '9999') < (y.evento_fecha || '9999') ? -1 : 1));
+}
+
+// "2026-12-24" → "Jue 24 dic" para la etiqueta del flyer.
+const DIAS3 = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const MESES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function fechaEvento(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return `${DIAS3[dow]} ${d} ${MESES3[m - 1]}`;
 }
 
 // Iniciales para el avatar del remitente ("Pastor Daniel" → "PD").
@@ -104,26 +124,13 @@ const CSS = `
 .ma-shell{font-family:var(--ma-font);width:100%;max-width:1080px;color:#0B1A2F}
 .ma-shell *{box-sizing:border-box}
 
-.ma-top{display:flex;justify-content:flex-end;margin-bottom:14px}
+.ma-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ma-pend{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:800;color:var(--ma-primary)}
+.ma-pend .ma-dotnew{margin-top:0}
 .ma-mark{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;
   padding:11px 16px;border-radius:11px;border:1.5px solid #D3DAE3;background:#fff;color:#2A3648}
 .ma-mark:hover:not(:disabled){background:#F6F8FB;border-color:var(--ma-primary);color:var(--ma-primary)}
 .ma-mark:disabled{opacity:.5;cursor:default}
-
-.ma-hero{background:linear-gradient(105deg,var(--ma-hero-a),var(--ma-hero-b));border-radius:18px;
-  padding:20px 24px;color:#fff;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden}
-.ma-hero::after{content:"";position:absolute;right:-38px;top:-38px;width:150px;height:150px;border-radius:50%;
-  border:1px solid rgba(255,255,255,.10)}
-.ma-hero-ic{flex-shrink:0;width:52px;height:52px;border-radius:15px;display:flex;align-items:center;
-  justify-content:center;background:var(--ma-accent-soft);color:var(--ma-accent)}
-.ma-hero-b{flex:1;min-width:0}
-.ma-hero-eye{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ma-accent)}
-.ma-hero-t{font-size:21px;font-weight:800;letter-spacing:-.01em;margin-top:3px;line-height:1.2}
-.ma-hero-m{font-size:13.5px;color:#B7C4D6;margin-top:5px;line-height:1.4}
-.ma-hero-n{flex-shrink:0;text-align:center;background:rgba(255,255,255,.08);border-radius:14px;
-  padding:12px 18px;min-width:82px}
-.ma-hero-n .n{font-size:30px;font-weight:800;line-height:1}
-.ma-hero-n .l{font-size:11.5px;font-weight:600;color:#B7C4D6;margin-top:3px}
 
 .ma-filters{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 15px}
 .ma-chip{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;padding:10px 15px;
@@ -177,6 +184,16 @@ const CSS = `
 .ma-act.del:hover{background:#D23B36;border-color:#D23B36;color:#fff}
 
 .ma-msg{color:#5B6675;font-size:15px;padding:18px 4px}
+.ma-flyers{display:flex;flex-direction:column;gap:14px;margin-bottom:6px}
+.ma-flyers-t{font-size:16px;font-weight:800;color:#5B6675;padding-left:2px}
+.ma-flyer{all:unset;cursor:pointer;display:block;background:#fff;border:1.5px solid #E2E6EC;border-radius:18px;overflow:hidden;max-width:560px;width:100%;box-sizing:border-box}
+.ma-flyer-img{position:relative;display:block;background:#EEF1F5}
+.ma-flyer-img img{display:block;width:100%;max-height:420px;object-fit:cover}
+.ma-flyer-chip{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.94);color:var(--ma-primary);font-size:14px;font-weight:800;padding:6px 11px;border-radius:999px}
+.ma-flyer-new{position:absolute;top:12px;right:12px;background:var(--ma-accent);color:var(--ma-accent-fg);font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px}
+.ma-flyer-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.ma-flyer-pie .t{font-size:17px;font-weight:800;color:var(--ma-primary)}
+.ma-flyer-pie .v{font-size:15px;font-weight:800;color:var(--ma-accent-ink);white-space:nowrap}
 .ma-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:48px 20px;
   border:1px dashed #D8DEE6;border-radius:16px;background:#FBFCFD;color:#5B6675}
 `;
@@ -205,12 +222,19 @@ export default function MisAvisos() {
     return [...vistas.values()];
   }, [avisos]);
 
+  // Flyers: avisos con imagen de un evento que todavía no pasa (o, sin evento,
+  // de los últimos 30 días). Van grandes arriba, del más próximo al más lejano,
+  // y ya no se repiten en la lista de abajo.
+  const flyers = useMemo(() => flyersDe(avisos), [avisos]);
+  const idsFlyer = useMemo(() => new Set(flyers.map((a) => a.id)), [flyers]);
+
   const visibles = useMemo(() => {
-    if (filtro === 'todos')  return avisos;
-    if (filtro === 'sin')    return avisos.filter((a) => !a.visto);
-    if (filtro === 'leidos') return avisos.filter((a) => a.visto);
-    return avisos.filter((a) => categoriaDe(a.ministerio_nombre).label === filtro);
-  }, [avisos, filtro]);
+    const sinFlyer = avisos.filter((a) => !idsFlyer.has(a.id));
+    if (filtro === 'todos')  return sinFlyer;
+    if (filtro === 'sin')    return sinFlyer.filter((a) => !a.visto);
+    if (filtro === 'leidos') return sinFlyer.filter((a) => a.visto);
+    return sinFlyer.filter((a) => categoriaDe(a.ministerio_nombre).label === filtro);
+  }, [avisos, filtro, idsFlyer]);
 
   function marcarLeido(a) {
     if (a.visto) return;
@@ -233,13 +257,6 @@ export default function MisAvisos() {
     misAvisosApi.eliminar(a.id).catch(() => recargarMisAvisos());
   }
 
-  const heroT = noLeidos === 0
-    ? 'Estás al día'
-    : `Tienes ${noLeidos} ${noLeidos === 1 ? 'aviso sin leer' : 'avisos sin leer'}`;
-  const heroM = noLeidos === 0
-    ? 'No tienes avisos sin leer en este momento.'
-    : 'Los avisos nuevos están marcados con un punto de color.';
-
   const styleVars = {
     '--ma-font': FONT,
     '--ma-primary': tema.primary,
@@ -249,39 +266,41 @@ export default function MisAvisos() {
     '--ma-accent-bg': hexA(tema.accent, 0.10),
     '--ma-accent-line': hexA(tema.accent, 0.45),
     '--ma-accent-ink': oscurece(tema.accent, 0.28),
-    '--ma-hero-a': tema.primary,
-    '--ma-hero-b': oscurece(tema.primary, 0.35),
   };
 
   return (
     <div className="ma-shell" style={styleVars}>
       <style>{CSS}</style>
 
-      {/* Barra superior: marcar todos como leídos */}
-      <div className="ma-top">
-        <button
-          type="button"
-          className="ma-mark"
-          onClick={marcarTodos}
-          disabled={noLeidos === 0 || ocupado}
-        >
-          <IcChecks />Marcar todos como leídos
-        </button>
-      </div>
+      {/* Solo cuando hay avisos sin leer: cuántos y el botón para marcarlos */}
+      {noLeidos > 0 && (
+        <div className="ma-top">
+          <span className="ma-pend"><span className="ma-dotnew" />{noLeidos === 1 ? 'Tienes 1 aviso sin leer' : `Tienes ${noLeidos} avisos sin leer`}</span>
+          <button type="button" className="ma-mark" onClick={marcarTodos} disabled={ocupado}>
+            <IcChecks />Marcar todos como leídos
+          </button>
+        </div>
+      )}
 
-      {/* Banner con el conteo de no leídos */}
-      <div className="ma-hero">
-        <div className="ma-hero-ic"><IcBell /></div>
-        <div className="ma-hero-b">
-          <div className="ma-hero-eye">Bandeja de avisos</div>
-          <div className="ma-hero-t">{heroT}</div>
-          <div className="ma-hero-m">{heroM}</div>
-        </div>
-        <div className="ma-hero-n">
-          <div className="n">{noLeidos}</div>
-          <div className="l">sin leer</div>
-        </div>
-      </div>
+      {/* Flyers de los próximos eventos */}
+      {flyers.length > 0 && (
+        <section className="ma-flyers">
+          <div className="ma-flyers-t">Próximos eventos</div>
+          {flyers.map((a) => (
+            <button key={a.id} type="button" className="ma-flyer" onClick={() => navigate(`/avisos/${a.id}`)}>
+              <span className="ma-flyer-img">
+                <img src={a.imagen_url} alt={a.titulo} loading="lazy" />
+                {a.evento_fecha && <span className="ma-flyer-chip">{fechaEvento(a.evento_fecha)}</span>}
+                {!a.visto && <span className="ma-flyer-new">Nuevo</span>}
+              </span>
+              <span className="ma-flyer-pie">
+                <span className="t">{a.titulo}</span>
+                <span className="v">Ver</span>
+              </span>
+            </button>
+          ))}
+        </section>
+      )}
 
       {/* Filtros */}
       {!cargando && avisos.length > 0 && (
@@ -318,7 +337,7 @@ export default function MisAvisos() {
           <div style={{ fontSize: 15 }}>Cuando el equipo envíe un aviso, aparecerá aquí.</div>
         </div>
       ) : visibles.length === 0 ? (
-        <div className="ma-msg">No hay avisos en este filtro.</div>
+        flyers.length > 0 && filtro === 'todos' ? null : <div className="ma-msg">No hay avisos en este filtro.</div>
       ) : (
         <div className="ma-grid">
           {visibles.map((a) => {

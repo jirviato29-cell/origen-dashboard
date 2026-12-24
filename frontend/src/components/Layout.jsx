@@ -15,7 +15,7 @@ import GlobalOfrendasModal from './GlobalOfrendasModal';
 import GlobalGastosModal from './GlobalGastosModal';
 import GlobalCalendarioModal from './GlobalCalendarioModal';
 import { I } from './Icons';
-import NavVoluntarioMovil from './NavVoluntarioMovil';
+import NavVoluntarioMovil, { NavLiderMovil } from './NavVoluntarioMovil';
 
 const ROUTE_INFO = {
   '/administracion':                    { section: 'Administración',    title: 'Dashboard' },
@@ -53,17 +53,18 @@ const ROUTE_INFO = {
   '/stewardship/avisos':                { section: 'Stewardship',        title: 'Avisos' },
   '/stewardship/configuracion':         { section: 'Stewardship',        title: 'Configuración' },
   '/lider_ministerio':                  { section: 'Ministerio',         title: 'Panel de líder' },
-  '/lider_ministerio/voluntarios':      { section: 'Ministerio',         title: 'Mis voluntarios' },
-  '/lider_ministerio/posiciones':       { section: 'Ministerio',         title: 'Posiciones' },
-  '/lider_ministerio/programar':        { section: 'Ministerio',         title: 'Programar servicio' },
-  '/lider_ministerio/tablero':          { section: 'Ministerio',         title: 'Quién va dónde' },
-  '/lider_ministerio/calendario':       { section: 'Ministerio',         title: 'Calendario' },
-  '/lider_ministerio/configuracion':    { section: 'Ministerio',         title: 'Configuración' },
-  '/voluntario':                        { section: 'Voluntario',         title: 'Mi servicio' },
-  '/voluntario/servicio':               { section: 'Voluntario',         title: 'Mi servicio' },
+  '/lider_ministerio/voluntarios':      { section: 'Ministerio',         title: 'Mis voluntarios', icon: 'users', iconBg: '#1F8A7A' },
+  '/lider_ministerio/posiciones':       { section: 'Ministerio',         title: 'Posiciones', icon: 'pin', iconBg: '#B5651D' },
+  '/lider_ministerio/programar':        { section: 'Ministerio',         title: 'Programar servicio', icon: 'calendar', iconBg: '#2F6FD0' },
+  '/lider_ministerio/tablero':          { section: 'Ministerio',         title: 'Quién va dónde', icon: 'dashboard', iconBg: '#1B9E5A' },
+  '/lider_ministerio/calendario':       { section: 'Ministerio',         title: 'Calendario de la iglesia', icon: 'church', iconBg: '#E0561A' },
+  '/lider_ministerio/configuracion':    { section: 'Ministerio',         title: 'Mi cuenta', icon: 'settings', iconBg: '#5B6675' },
+  '/voluntario':                        { section: 'Voluntario',         title: 'Mi agenda', icon: 'user', iconBg: '#2F6FD0' },
+  '/voluntario/servicio':               { section: 'Voluntario',         title: 'Mi agenda', icon: 'user', iconBg: '#2F6FD0' },
+  '/voluntario/agenda':                 { section: 'Voluntario',         title: 'Eventos de la iglesia', icon: 'church', iconBg: '#E0561A' },
   '/voluntario/calendario':             { section: 'Voluntario',         title: 'Calendario de la iglesia' },
   '/voluntario/configuracion':          { section: 'Voluntario',         title: 'Mi cuenta' },
-  '/avisos':                            { section: 'Avisos',             title: 'Avisos' },
+  '/avisos':                            { section: 'Avisos',             title: 'Avisos', icon: 'bell', iconBg: '#6D4FC2' },
 };
 
 export default function Layout() {
@@ -152,8 +153,13 @@ export default function Layout() {
                 {info.title && <><span className="sep">/</span><span style={{ color: 'var(--ink-2)', fontWeight: 500 }}>{info.title}</span></>}
               </div>
               <h1 className="page-title"
-                style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-                {info.title || 'Origen Campus Ags'}
+                style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: 10 }}>
+                {info.icon && I[info.icon] && (
+                  <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: info.iconBg || '#E0561A', color: '#fff' }}>
+                    {I[info.icon]({ size: 20 })}
+                  </span>
+                )}
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{info.title || 'Origen Campus Ags'}</span>
               </h1>
             </div>
           </div>
@@ -203,6 +209,7 @@ export default function Layout() {
         <main className="page">
           <Outlet />
           {role === ROLES.VOLUNTARIO && <NavVoluntarioMovil />}
+          {role === ROLES.LIDER_MINISTERIO && <NavLiderMovil />}
         </main>
       </div>
 

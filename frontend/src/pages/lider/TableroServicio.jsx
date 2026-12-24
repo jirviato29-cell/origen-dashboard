@@ -230,13 +230,6 @@ export default function TableroServicio() {
     <div>
       <style>{CSS}</style>
 
-      <div className="qvd-head">
-        <h2 className="qvd-h2">Quién va dónde</h2>
-        <div className="qvd-h2-note">
-          Vista del equipo por posición para una fecha. Solo lectura: para asignar usa “Programar servicio”.
-        </div>
-      </div>
-
       {sinPosiciones && (
         <div className="qvd-warn">
           Primero crea las posiciones de tu ministerio en la pestaña{' '}
@@ -275,12 +268,7 @@ export default function TableroServicio() {
 
           {cargandoDetalle ? (
             <div className="qvd-loading">Cargando equipo…</div>
-          ) : sinPosiciones ? (
-            <div className="qvd-empty">
-              <div className="qvd-empty-t">Aún no hay posiciones en tu ministerio</div>
-              <div className="qvd-empty-s">Créalas en “Posiciones” para armar el tablero.</div>
-            </div>
-          ) : !hayRoster ? (
+          ) : sinPosiciones ? null : !hayRoster ? (
             <div className="qvd-empty">
               <div className="qvd-empty-t">Todavía no tienes voluntarios en este ministerio</div>
               <div className="qvd-empty-s">Da de alta a tu equipo en “Mis voluntarios”.</div>

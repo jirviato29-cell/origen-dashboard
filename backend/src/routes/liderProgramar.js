@@ -235,10 +235,12 @@ router.get('/detalle', async (req, res) => {
               u.nombre        AS nombre,
               u.apodo         AS apodo,
               d.estado        AS disponibilidad,
+              d.nota          AS nota_disponibilidad,
               a.id            AS asignacion_id,
               a.posicion_id   AS posicion_id,
               a.posicion      AS posicion,
-              a.estado_confirmacion AS estado_confirmacion
+              a.estado_confirmacion AS estado_confirmacion,
+              a.nota_voluntario AS nota_puesto
          FROM usuarios u
          JOIN voluntarios v ON u.voluntario_id = v.id
          LEFT JOIN disponibilidad d

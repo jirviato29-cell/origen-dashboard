@@ -187,13 +187,6 @@ export default function ProgramarServicio() {
     <div>
       <style>{CSS}</style>
 
-      <div className="prg-head">
-        <h2 className="prg-h2">Programar servicio</h2>
-        <div className="prg-h2-note">
-          Elige una fecha y asígnale a cada colaborador su posición.
-        </div>
-      </div>
-
       {sinPosiciones && (
         <div className="prg-warn">
           Primero crea las posiciones de tu ministerio en la pestaña{' '}
@@ -246,6 +239,9 @@ export default function ProgramarServicio() {
                               <div className="prg-meta">
                                 Posición asignada · <span className="prg-conf">{v.estado_confirmacion}</span>
                               </div>
+                            )}
+                            {asignado && v.estado_confirmacion === 'rechazado' && v.nota_puesto && (
+                              <div className="prg-meta">Su nota: “{v.nota_puesto}”</div>
                             )}
                           </div>
                           <div className="prg-assign">
@@ -308,7 +304,10 @@ export default function ProgramarServicio() {
                     {grupos.noPueden.map((v) => (
                       <div key={v.voluntario_id} className="prg-row" style={{ background: ROJO_50, borderColor: '#F3CBC9' }}>
                         <div className="prg-avatar">{inicial(v.nombre)}</div>
-                        <div className="prg-info"><div className="prg-nombre">{v.nombre}</div></div>
+                        <div className="prg-info">
+                          <div className="prg-nombre">{v.nombre}</div>
+                          {v.nota_disponibilidad && <div className="prg-meta">Su nota: “{v.nota_disponibilidad}”</div>}
+                        </div>
                       </div>
                     ))}
                   </div>

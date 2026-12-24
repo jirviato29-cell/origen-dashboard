@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import AvisoDestacado from '../../components/AvisoDestacado';
 import { I } from '../../components/Icons';
 import { useTiposEvento } from '../../context/TiposEventoContext';
 import useDisponibilidadMes, { claveItem } from '../../hooks/useDisponibilidadMes';
@@ -80,7 +79,6 @@ export default function CalendarioIglesia() {
 
   return (
     <>
-      <AvisoDestacado />
       <div className="ci">
         <style>{CSS}</style>
 
