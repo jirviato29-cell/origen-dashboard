@@ -14,6 +14,9 @@ const ORANGE_500 = '#FF6B2B';
 const GREEN_700 = '#15803D';
 const RED = '#D23B36';
 
+// "Staff de Audio" → "Audio": en la lista se lee más corto en el celular.
+const nombreCorto = (n) => String(n || '').replace(/^Staff (de )?/i, '');
+
 const CSS = `
 .rv-root{min-height:100vh;background:${NAVY_950};display:flex;flex-direction:column;align-items:center;padding:36px 16px 48px;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}
 .rv-wrap{width:100%;max-width:520px;}
@@ -38,6 +41,9 @@ const CSS = `
 .rv-input,.rv-select,.rv-area{width:100%;min-height:58px;padding:12px 16px;border-radius:14px;border:2px solid #CBD2DC;font-size:20px;box-sizing:border-box;color:${NAVY_900};font-family:inherit;background:#fff;outline:none;}
 .rv-area{min-height:96px;resize:vertical;}
 .rv-input:focus,.rv-select:focus,.rv-area:focus{border-color:${NAVY_900};}
+.rv-staff{margin-top:10px;}
+.rv-staff:first-of-type{margin-top:0;}
+.rv-staff-t{display:block;font-size:17px;font-weight:600;color:#33404F;margin:16px 0 6px;}
 .rv-chips{display:flex;flex-wrap:wrap;gap:10px;}
 .rv-chip{min-height:52px;padding:10px 18px;border-radius:999px;border:2px solid #CBD2DC;background:#fff;font-size:18px;font-weight:600;color:${NAVY_900};cursor:pointer;font-family:inherit;}
 .rv-chip.on{background:${NAVY_900};border-color:${NAVY_900};color:#fff;}
@@ -95,12 +101,12 @@ export default function RegistroVoluntario() {
     setForm(f => ({ ...f, [campo]: e.target.value.replace(/\D/g, '').slice(0, 10) }));
     setError('');
   };
-  const toggleMinisterio = (id) => {
+  // Hasta 3 staffs, cada uno en su lista. Si borra uno, los de abajo suben.
+  const elegirStaff = (i, valor) => {
     setForm(f => {
-      const ya = f.ministerio_ids.includes(id);
-      if (ya) return { ...f, ministerio_ids: f.ministerio_ids.filter(x => x !== id) };
-      if (f.ministerio_ids.length >= 3) return f;
-      return { ...f, ministerio_ids: [...f.ministerio_ids, id] };
+      const slots = [0, 1, 2].map(k => f.ministerio_ids[k] ?? null);
+      slots[i] = valor ? Number(valor) : null;
+      return { ...f, ministerio_ids: slots.filter(Boolean) };
     });
     setError('');
   };
@@ -194,21 +200,28 @@ export default function RegistroVoluntario() {
 
               {info.ministerios.length > 0 && (
                 <div className="rv-field">
-                  <span className="rv-label">¿En qué ministerio sirves?</span>
-                  <span className="rv-hint">Toca los tuyos. Puedes escoger hasta 3.</span>
-                  <div className="rv-chips">
-                    {info.ministerios.map(m => {
-                      const on = form.ministerio_ids.includes(Number(m.id));
-                      return (
-                        <button type="button" key={m.id} className={`rv-chip${on ? ' on' : ''}`}
-                          aria-pressed={on}
-                          disabled={!on && form.ministerio_ids.length >= 3}
-                          onClick={() => toggleMinisterio(Number(m.id))}>
-                          {m.nombre}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <label className="rv-label" htmlFor="rv-staff-0">¿En qué staff sirves?</label>
+                  {[0, 1, 2].map((i) => {
+                    if (i > form.ministerio_ids.length) return null;
+                    const actual = form.ministerio_ids[i] ?? '';
+                    const otros = form.ministerio_ids.filter((_, k) => k !== i);
+                    return (
+                      <div key={i} className="rv-staff">
+                        {i > 0 && (
+                          <label className="rv-staff-t" htmlFor={`rv-staff-${i}`}>
+                            ¿Sirves en otro? <span className="rv-opt">(si no, déjalo así)</span>
+                          </label>
+                        )}
+                        <select id={`rv-staff-${i}`} className="rv-select" value={actual}
+                          onChange={(e) => elegirStaff(i, e.target.value)}>
+                          <option value="">{i === 0 ? 'Escoge tu staff' : 'No, solo los de arriba'}</option>
+                          {info.ministerios
+                            .filter(m => !otros.includes(Number(m.id)))
+                            .map(m => <option key={m.id} value={m.id}>{nombreCorto(m.nombre)}</option>)}
+                        </select>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 
