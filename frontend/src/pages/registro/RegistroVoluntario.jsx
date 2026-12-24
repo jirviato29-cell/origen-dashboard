@@ -59,6 +59,8 @@ const CSS = `
 .rv-ok{text-align:center;padding:12px 0;}
 .rv-ok-icon{width:88px;height:88px;border-radius:50%;background:#E8F6EE;color:${GREEN_700};display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:48px;font-weight:800;}
 .rv-ok p{font-size:19px;line-height:1.5;color:#33404F;margin:10px 0 0;}
+.rv-ok .rv-ok-big{font-size:21px;line-height:1.5;color:#1F2A3A;margin-top:14px;}
+.rv-ok .rv-ok-small{font-size:16px;color:#5B6676;margin-top:22px;padding-top:16px;border-top:1px solid #E2E6EC;}
 .rv-foot{margin-top:20px;text-align:center;}
 .rv-foot a{font-size:17px;font-weight:600;color:${NAVY_300};text-decoration:none;}
 `;
@@ -161,8 +163,8 @@ export default function RegistroVoluntario() {
             <div className="rv-ok">
               <div className="rv-ok-icon">✓</div>
               <h1 className="rv-title">¡Gracias, {form.apodo.trim()}!</h1>
-              <p>Ya tenemos tus datos. Gracias por servir en Origen. Te vamos a mandar por WhatsApp tu acceso al portal de voluntarios.</p>
-              <p>Tu clave para entrar será los <b>últimos 4 números de tu WhatsApp</b>.</p>
+              <p className="rv-ok-big">Tus respuestas nos ayudan a conocerte mejor, a crecer y a estar más unidos. ¡Qué alegría que seas parte de esta familia!</p>
+              <p className="rv-ok-small">Te vamos a mandar por WhatsApp tu acceso al portal de voluntarios. Tu clave será los <b>últimos 4 números de tu WhatsApp</b>.</p>
             </div>
           )}
 
@@ -181,7 +183,7 @@ export default function RegistroVoluntario() {
                 <ol>
                   <li>Escribe tus datos con calma. Lo que dice “si quieres” lo puedes dejar vacío.</li>
                   <li>Revisa bien tu WhatsApp: los últimos 4 números serán tu clave para entrar.</li>
-                  <li>Al final toca <b>Enviar mis datos</b>. Te vamos a mandar por WhatsApp tu acceso al portal.</li>
+                  <li>Al final toca <b>Guardar</b>. Te vamos a mandar por WhatsApp tu acceso al portal.</li>
                 </ol>
               </div>
 
@@ -333,7 +335,7 @@ export default function RegistroVoluntario() {
               {error && <p className="rv-error" role="alert">{error}</p>}
 
               <button type="submit" className="rv-btn" disabled={!completo || enviando}>
-                {enviando ? 'Enviando…' : 'Enviar mis datos'}
+                {enviando ? 'Guardando…' : 'Guardar'}
               </button>
             </form>
           )}
