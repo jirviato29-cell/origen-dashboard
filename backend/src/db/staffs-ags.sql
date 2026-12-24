@@ -13,7 +13,7 @@ UPDATE ministerios SET nombre = 'Staff de Punto de Encuentro'        WHERE id = 
 UPDATE ministerios SET nombre = 'Staff de Santa Cena'                WHERE id = 17 AND campus = 'ags';
 UPDATE ministerios SET nombre = 'Staff de Eventos y Decoración'      WHERE id = 25 AND campus = 'ags';
 UPDATE ministerios SET nombre = 'Staff de Alpha'                     WHERE id = 29 AND campus = 'ags';
-UPDATE ministerios SET nombre = 'Staff de Producción de Servicio'    WHERE id = 37 AND campus = 'ags';
+UPDATE ministerios SET nombre = 'Staff de Producción'                WHERE id = 37 AND campus = 'ags';
 -- Se quedan igual: 23 Staff de Audio, 27 Staff de Hombres, 31 Staff de Mujeres,
 -- 33 Staff Logístico, 35 Staff Mcs.
 
