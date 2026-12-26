@@ -136,7 +136,7 @@ export default function PosicionesMinisterio() {
         const { data } = await liderPosicionesApi.getPosiciones();
         if (vivo) setLista(Array.isArray(data) ? data : []);
       } catch (err) {
-        if (vivo) setError(err.response?.data?.error || 'No se pudieron cargar tus posiciones');
+        if (vivo) setError(err.response?.data?.error || 'No se pudieron cargar tus puestos');
       } finally {
         if (vivo) setCargando(false);
       }
@@ -163,7 +163,7 @@ export default function PosicionesMinisterio() {
       setForm(VACIO);
     } catch (err) {
       // 400 (nombre vacío) / 409 (repetido) traen el motivo del backend.
-      setError(err.response?.data?.error || 'No se pudo agregar la posición');
+      setError(err.response?.data?.error || 'No se pudo agregar el puesto');
     } finally {
       setGuardando(false);
     }
@@ -193,14 +193,14 @@ export default function PosicionesMinisterio() {
       setLista(l => ordenar(l.map(x => x.id === id ? data : x)));
       cancelarEdicion();
     } catch (err) {
-      setError(err.response?.data?.error || 'No se pudo guardar la posición');
+      setError(err.response?.data?.error || 'No se pudo guardar el puesto');
     } finally {
       setGuardandoEdit(false);
     }
   }
 
   async function quitar(p) {
-    if (!window.confirm(`¿Seguro que quieres quitar la posición "${p.nombre}"?`)) return;
+    if (!window.confirm(`¿Seguro que quieres quitar el puesto "${p.nombre}"?`)) return;
     setQuitando(p.id);
     setError('');
     try {
@@ -208,7 +208,7 @@ export default function PosicionesMinisterio() {
       setLista(l => l.filter(x => x.id !== p.id));
       if (editId === p.id) cancelarEdicion();
     } catch (err) {
-      setError(err.response?.data?.error || 'No se pudo quitar la posición');
+      setError(err.response?.data?.error || 'No se pudo quitar el puesto');
     } finally {
       setQuitando(null);
     }
@@ -222,7 +222,7 @@ export default function PosicionesMinisterio() {
 
       <div className="pos-form">
         <div className="pos-field">
-          <label className="pos-label" htmlFor="pos-nombre">Nombre de la posición</label>
+          <label className="pos-label" htmlFor="pos-nombre">Nombre del puesto</label>
           <input
             id="pos-nombre"
             className="pos-input"
@@ -242,7 +242,7 @@ export default function PosicionesMinisterio() {
             id="pos-desc"
             className="pos-textarea"
             value={form.descripcion}
-            placeholder="Qué hace esta posición"
+            placeholder="Qué hace este puesto"
             maxLength={300}
             rows={2}
             onChange={(e) => { setForm(f => ({ ...f, descripcion: e.target.value })); setError(''); }}
@@ -257,7 +257,7 @@ export default function PosicionesMinisterio() {
             onClick={agregar}
             disabled={!agregarActivo}
           >
-            {guardando ? 'Agregando…' : '+ Agregar posición'}
+            {guardando ? 'Agregando…' : '+ Agregar puesto'}
           </button>
         </div>
       </div>
@@ -266,8 +266,8 @@ export default function PosicionesMinisterio() {
         <div className="pos-loading">Cargando…</div>
       ) : lista.length === 0 ? (
         <div className="pos-empty">
-          <div className="pos-empty-t">Aún no has creado posiciones</div>
-          <div className="pos-empty-s">Agrega las de tu ministerio (ej. Puerta principal, Recibidor).</div>
+          <div className="pos-empty-t">Aún no has creado puestos</div>
+          <div className="pos-empty-s">Agrega los de tu staff (por ejemplo, Puerta principal o Recibidor).</div>
         </div>
       ) : (
         <div className="pos-list">
@@ -282,7 +282,7 @@ export default function PosicionesMinisterio() {
                       className="pos-input"
                       type="text"
                       value={editForm.nombre}
-                      placeholder="Nombre de la posición"
+                      placeholder="Nombre del puesto"
                       maxLength={80}
                       onChange={(e) => setEditForm(f => ({ ...f, nombre: e.target.value }))}
                     />
