@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { liderProgramarApi, liderPosicionesApi } from '../../services/api';
+import { liderProgramarApi } from '../../services/api';
 
-// "Rol del mes": todo el mes de un vistazo. Una tarjeta por fecha con cada
-// puesto y quién va (y si ya confirmó), más cuántas veces le toca a cada
-// quien en el mes, para repartir parejo. Solo lectura: para cambiar a alguien
-// se usa "Programar servicio".
+// "Historial": las fechas que YA PASARON del mes, con a quién le tocó cada
+// puesto y qué contestó. Ojo: el sistema guarda la asignación y la respuesta
+// del voluntario, no si de verdad llegó; por eso los textos no dicen "asistió".
 
 const NAVY_900 = '#112540';
+const ROJO = '#D23B36';
 const ORANGE_600 = '#E0561B';
 const ORANGE_50 = '#FFF4EE';
-const ROJO = '#D23B36';
 const GRAY_600 = '#5B6675';
 const GRAY_500 = '#7A8699';
 const GRAY_200 = '#E2E6EC';
@@ -20,41 +18,37 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-const ESTADO = {
-  pendiente:  { t: 'Esperando', c: '#B7791F' },
+const RESPUESTA = {
   confirmado: { t: 'Confirmó', c: '#0F7A49' },
-  rechazado:  { t: 'No puede ir', c: ROJO },
+  rechazado:  { t: 'Dijo que no podía', c: ROJO },
+  pendiente:  { t: 'No contestó', c: '#B7791F' },
 };
 
 const CSS = `
-.rol-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;}
-.rol-mes{font-size:17px;font-weight:800;color:${NAVY_900};text-transform:capitalize;min-width:150px;text-align:center;}
-.rol-warn{margin:12px 0;padding:12px 14px;border-radius:12px;background:${ORANGE_50};border:1px solid #F2B48F;font-size:13px;color:#3D4654;}
-.rol-warn a{color:${ORANGE_600};font-weight:700;text-decoration:none;}
-.rol-msg{padding:18px;text-align:center;font-size:13px;color:${GRAY_500};}
-.rol-fechas{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;}
-.rol-card{border:1px solid ${GRAY_200};border-radius:14px;background:#fff;overflow:hidden;}
-.rol-card-h{padding:10px 14px;background:${NAVY_900};color:#fff;}
-.rol-card-d{font-size:15px;font-weight:800;}
-.rol-card-n{font-size:12px;opacity:.75;margin-top:1px;}
-.rol-fila{display:flex;gap:10px;padding:9px 14px;border-top:1px solid ${GRAY_100};align-items:flex-start;}
-.rol-fila:first-of-type{border-top:none;}
-.rol-puesto{width:42%;flex-shrink:0;font-size:12.5px;font-weight:700;color:${GRAY_600};padding-top:1px;}
-.rol-gente{flex:1;display:flex;flex-direction:column;gap:3px;}
-.rol-p{font-size:13.5px;font-weight:700;color:${NAVY_900};}
-.rol-e{font-size:11.5px;font-weight:700;margin-left:6px;}
-.rol-falta{font-size:12.5px;font-weight:800;color:${ORANGE_600};}
-.rol-veces{margin-top:18px;border:1px solid ${GRAY_200};border-radius:14px;padding:12px 14px;background:#fff;}
-.rol-veces-t{font-size:14px;font-weight:800;color:${NAVY_900};margin-bottom:8px;}
-.rol-veces-s{font-size:12px;color:${GRAY_500};margin:-4px 0 8px;}
-.rol-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.rol-chip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:${GRAY_100};color:${GRAY_600};}
-.rol-chip.cero{background:${ORANGE_50};color:${ORANGE_600};}
+.his-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.his-mes{font-size:15px;font-weight:800;color:${NAVY_900};text-transform:capitalize;flex:1;}
+.his-msg{padding:18px;text-align:center;font-size:13px;color:${GRAY_500};}
+.his-lista{display:flex;flex-direction:column;gap:10px;}
+.his-fecha{border:1px solid ${GRAY_200};border-radius:14px;background:#fff;overflow:hidden;}
+.his-fecha-h{display:flex;align-items:baseline;gap:8px;padding:10px 14px;background:${GRAY_100};}
+.his-fecha-d{font-size:14px;font-weight:800;color:${NAVY_900};}
+.his-fecha-n{font-size:12.5px;color:${GRAY_600};}
+.his-fila{display:flex;gap:10px;padding:8px 14px;border-top:1px solid ${GRAY_100};font-size:13.5px;align-items:baseline;flex-wrap:wrap;}
+.his-fila:first-of-type{border-top:none;}
+.his-puesto{width:38%;min-width:110px;color:${GRAY_600};font-weight:700;font-size:12.5px;}
+.his-quien{font-weight:700;color:${NAVY_900};}
+.his-resp{font-size:12px;font-weight:700;margin-left:auto;}
+.his-veces{margin-top:16px;border:1px solid ${GRAY_200};border-radius:14px;padding:12px 14px;background:#fff;}
+.his-veces-t{font-size:14px;font-weight:800;color:${NAVY_900};}
+.his-veces-s{font-size:12px;color:${GRAY_500};margin:2px 0 8px;}
+.his-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.his-chip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:${GRAY_100};color:${GRAY_600};}
+.his-chip.ojo{background:${ORANGE_50};color:${ORANGE_600};}
 `;
 
 const FLECHA = {
-  fontFamily: 'inherit', fontWeight: 800, fontSize: 20, width: 40, height: 40, borderRadius: 10,
-  border: `1.5px solid ${GRAY_200}`, background: '#fff', color: NAVY_900, cursor: 'pointer',
+  fontFamily: 'inherit', fontWeight: 800, fontSize: 16, width: 34, height: 34, borderRadius: 10,
+  border: `1px solid ${GRAY_200}`, background: '#fff', color: NAVY_900, cursor: 'pointer',
 };
 
 const mesDeHoy = () => {
@@ -67,61 +61,51 @@ const sumaMes = (mes, n) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 const dowDeISO = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d)).getUTCDay(); };
-const claveFecha = (f) => `${f.fecha}|${f.evento_id ?? 'dom'}`;
 
 export default function TableroServicio() {
   const [mes, setMes] = useState(mesDeHoy);
-  const [posiciones, setPosiciones] = useState([]);
-  const [fechas, setFechas] = useState([]);
-  const [roster, setRoster] = useState({});   // clave → voluntarios[]
+  const [filas, setFilas] = useState([]);
   const [estado, setEstado] = useState('cargando');
-
-  useEffect(() => {
-    let vivo = true;
-    liderPosicionesApi.getPosiciones()
-      .then(({ data }) => { if (vivo) setPosiciones(Array.isArray(data) ? data : []); })
-      .catch(() => {});
-    return () => { vivo = false; };
-  }, []);
 
   useEffect(() => {
     let vivo = true;
     (async () => {
       setEstado('cargando');
       try {
-        const { data } = await liderProgramarApi.getFechas(mes);
-        const lista = Array.isArray(data?.fechas) ? data.fechas : [];
-        const pares = await Promise.allSettled(lista.map(f =>
-          liderProgramarApi.getDetalle(f.fecha, f.evento_id).then(r => [claveFecha(f), r.data?.voluntarios || []])));
+        const { data } = await liderProgramarApi.getHistorial(mes);
         if (!vivo) return;
-        const mapa = {};
-        for (const r of pares) if (r.status === 'fulfilled') mapa[r.value[0]] = r.value[1];
-        setFechas(lista);
-        setRoster(mapa);
+        setFilas(Array.isArray(data?.asignaciones) ? data.asignaciones : []);
         setEstado('ok');
       } catch {
-        if (vivo) { setFechas([]); setRoster({}); setEstado('error'); }
+        if (vivo) { setFilas([]); setEstado('error'); }
       }
     })();
     return () => { vivo = false; };
   }, [mes]);
 
-  const puestos = useMemo(
-    () => [...posiciones].sort((a, b) => (a.orden - b.orden) || a.nombre.localeCompare(b.nombre)),
-    [posiciones],
-  );
-
-  // Cuántas veces le toca a cada quien en el mes (todos los del staff).
-  const veces = useMemo(() => {
-    const gente = new Map();
-    for (const lista of Object.values(roster)) {
-      for (const v of lista) {
-        if (!gente.has(v.voluntario_id)) gente.set(v.voluntario_id, { nombre: v.nombre, n: 0 });
-        if (v.asignacion_id) gente.get(v.voluntario_id).n += 1;
-      }
+  // Agrupa por fecha (la más reciente primero, como viene del servidor).
+  const fechas = useMemo(() => {
+    const mapa = new Map();
+    for (const f of filas) {
+      const k = `${f.fecha}|${f.evento_id ?? 'dom'}`;
+      if (!mapa.has(k)) mapa.set(k, { fecha: f.fecha, nombre: f.nombre, gente: [] });
+      mapa.get(k).gente.push(f);
     }
-    return [...gente.values()].sort((a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre));
-  }, [roster]);
+    return [...mapa.values()];
+  }, [filas]);
+
+  // Por persona: cuántas veces tuvo puesto y cuántas confirmó.
+  const porPersona = useMemo(() => {
+    const m = new Map();
+    for (const f of filas) {
+      if (!m.has(f.voluntario_id)) m.set(f.voluntario_id, { nombre: f.voluntario, veces: 0, confirmo: 0, noPudo: 0 });
+      const p = m.get(f.voluntario_id);
+      p.veces += 1;
+      if (f.estado_confirmacion === 'confirmado') p.confirmo += 1;
+      if (f.estado_confirmacion === 'rechazado') p.noPudo += 1;
+    }
+    return [...m.values()].sort((a, b) => b.veces - a.veces || a.nombre.localeCompare(b.nombre));
+  }, [filas]);
 
   const [, m] = mes.split('-').map(Number);
 
@@ -129,71 +113,53 @@ export default function TableroServicio() {
     <div>
       <style>{CSS}</style>
 
-      <div className="rol-nav">
+      <div className="his-nav">
+        <div className="his-mes">{MESES[m - 1]} {mes.slice(0, 4)}</div>
         <button style={FLECHA} onClick={() => setMes(x => sumaMes(x, -1))} aria-label="Mes anterior">‹</button>
-        <div className="rol-mes">{MESES[m - 1]} {mes.slice(0, 4)}</div>
         <button style={FLECHA} onClick={() => setMes(x => sumaMes(x, 1))} aria-label="Mes siguiente">›</button>
       </div>
 
-      {puestos.length === 0 && (
-        <div className="rol-warn">
-          Primero escribe los puestos de tu staff en <Link to="/lider_ministerio/posiciones">Puestos</Link>.
-        </div>
-      )}
-
       {estado === 'cargando' ? (
-        <div className="rol-msg">Cargando el rol…</div>
+        <div className="his-msg">Cargando…</div>
       ) : estado === 'error' ? (
-        <div className="rol-msg">No se pudo cargar el rol de este mes.</div>
+        <div className="his-msg">No se pudo cargar el historial de este mes.</div>
       ) : fechas.length === 0 ? (
-        <div className="rol-msg">No hay fechas de hoy en adelante en este mes donde sirva tu staff.</div>
+        <div className="his-msg">En este mes todavía no hay fechas pasadas con puestos asignados.</div>
       ) : (
         <>
-          <div className="rol-fechas">
-            {fechas.map((f) => {
-              const vs = roster[claveFecha(f)] || [];
-              return (
-                <div key={claveFecha(f)} className="rol-card">
-                  <div className="rol-card-h">
-                    <div className="rol-card-d">{DIAS[dowDeISO(f.fecha)]} {Number(f.fecha.slice(8, 10))}</div>
-                    <div className="rol-card-n">{f.nombre}</div>
-                  </div>
-                  {puestos.map((p) => {
-                    const aqui = vs.filter(v => v.posicion_id === p.id);
-                    return (
-                      <div key={p.id} className="rol-fila">
-                        <div className="rol-puesto">{p.nombre}</div>
-                        <div className="rol-gente">
-                          {aqui.length === 0 ? <span className="rol-falta">Falta alguien</span> : aqui.map(v => {
-                            const e = ESTADO[v.estado_confirmacion] || ESTADO.pendiente;
-                            return (
-                              <span key={v.voluntario_id} className="rol-p">
-                                {v.nombre}<span className="rol-e" style={{ color: e.c }}>{e.t}</span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
+          <div className="his-lista">
+            {fechas.map((f) => (
+              <div key={`${f.fecha}|${f.nombre}`} className="his-fecha">
+                <div className="his-fecha-h">
+                  <span className="his-fecha-d">{DIAS[dowDeISO(f.fecha)]} {Number(f.fecha.slice(8, 10))}</span>
+                  <span className="his-fecha-n">{f.nombre}</span>
                 </div>
-              );
-            })}
+                {f.gente.map((g) => {
+                  const r = RESPUESTA[g.estado_confirmacion] || RESPUESTA.pendiente;
+                  return (
+                    <div key={`${g.voluntario_id}-${g.posicion}`} className="his-fila">
+                      <span className="his-puesto">{g.posicion}</span>
+                      <span className="his-quien">{g.voluntario}</span>
+                      <span className="his-resp" style={{ color: r.c }}>{r.t}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </div>
 
-          {veces.length > 0 && (
-            <div className="rol-veces">
-              <div className="rol-veces-t">Cuántas veces le toca a cada quien</div>
-              <div className="rol-veces-s">Así ves si alguien está sirviendo de más o si a alguien no le ha tocado.</div>
-              <div className="rol-chips">
-                {veces.map(g => (
-                  <span key={g.nombre} className={`rol-chip${g.n === 0 ? ' cero' : ''}`}>
-                    {g.nombre}: {g.n === 0 ? 'no le toca' : g.n === 1 ? '1 vez' : `${g.n} veces`}
-                  </span>
-                ))}
-              </div>
+          <div className="his-veces">
+            <div className="his-veces-t">Cuántas veces tuvo puesto cada quien</div>
+            <div className="his-veces-s">En este mes, contando las fechas que ya pasaron.</div>
+            <div className="his-chips">
+              {porPersona.map(p => (
+                <span key={p.nombre} className={`his-chip${p.noPudo ? ' ojo' : ''}`}>
+                  {p.nombre}: {p.veces === 1 ? '1 vez' : `${p.veces} veces`}
+                  {p.noPudo ? ` · ${p.noPudo === 1 ? '1 no pudo' : `${p.noPudo} no pudo`}` : ''}
+                </span>
+              ))}
             </div>
-          )}
+          </div>
         </>
       )}
     </div>

@@ -70,6 +70,41 @@ async function fechaProgramable(client, ctx, fecha, eventoId) {
   return { fecha: rows[0].fecha, evento_id: rows[0].id, tipo: 'evento', nombre: rows[0].nombre };
 }
 
+// ── GET /api/lider/programar/historial?mes=YYYY-MM ────────────────────────────
+// Fechas YA PASADAS del mes: a quién se le dio cada puesto y qué contestó.
+// La base guarda la asignación y la confirmación, no la asistencia real.
+router.get('/historial', async (req, res) => {
+  const mes = req.query.mes;
+  if (typeof mes !== 'string' || !/^\d{4}-\d{2}$/.test(mes)) {
+    return res.status(400).json({ error: 'Falta el mes en formato YYYY-MM' });
+  }
+  const [anio, nMes] = mes.split('-').map(Number);
+  if (nMes < 1 || nMes > 12) return res.status(400).json({ error: 'Mes inválido' });
+  try {
+    const ctx = await contextoLider(req, res);
+    if (!ctx) return;
+    const diasEnMes = new Date(Date.UTC(anio, nMes, 0)).getUTCDate();
+    const primerDia = `${mes}-01`;
+    const ultimoDia = `${mes}-${String(diasEnMes).padStart(2, '0')}`;
+    const { rows } = await pool.query(
+      `SELECT to_char(a.fecha, 'YYYY-MM-DD') AS fecha, a.evento_id,
+              coalesce(e.nombre, 'Servicio dominical') AS nombre,
+              a.voluntario_id, u.nombre AS voluntario, a.posicion,
+              a.estado_confirmacion
+         FROM asignaciones a
+         JOIN usuarios u ON u.voluntario_id = a.voluntario_id AND u.rol = 'voluntario'
+         LEFT JOIN calendario_eventos e ON e.id = a.evento_id
+        WHERE a.ministerio_id = $1 AND a.fecha >= $2 AND a.fecha <= $3 AND a.fecha < $4
+        ORDER BY a.fecha DESC, a.evento_id NULLS FIRST, a.posicion, u.nombre`,
+      [ctx.ministerioId, primerDia, ultimoDia, hoyMexico()]
+    );
+    return res.json({ mes, asignaciones: rows });
+  } catch (err) {
+    console.error('[lider/programar] GET /historial:', err);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+});
+
 // ── GET /api/lider/programar/fechas?mes=YYYY-MM ───────────────────────────────
 router.get('/fechas', async (req, res) => {
   const mes = req.query.mes;

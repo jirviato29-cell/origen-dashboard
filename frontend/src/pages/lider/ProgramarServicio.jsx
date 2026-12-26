@@ -249,7 +249,7 @@ export default function ProgramarServicio() {
       {sinPosiciones && (
         <div className="prg-warn">
           Primero escribe los puestos de tu staff en{' '}
-          <Link to="/lider_ministerio/posiciones">Puestos</Link>.
+          <Link to="/lider_ministerio/posiciones">Crear puestos</Link>.
         </div>
       )}
 
@@ -274,7 +274,7 @@ export default function ProgramarServicio() {
           ) : !detalle || detalle.voluntarios.length === 0 ? (
             <div className="prg-empty" style={{ marginTop: 12 }}>
               <div className="prg-empty-t">Todavía no tienes voluntarios en tu staff</div>
-              <div className="prg-empty-s">Da de alta a tu equipo en “Mis voluntarios”.</div>
+              <div className="prg-empty-s">Da de alta a tu equipo en “Mi equipo”.</div>
             </div>
           ) : (
             <>

@@ -83,12 +83,12 @@ const navByRole = {
   ],
   [ROLES.LIDER_MINISTERIO]: [
     { group: 'Ministerio', items: [
-      { to: '/lider_ministerio/voluntarios', label: 'Mis voluntarios',    icon: I.users },
-      { to: '/lider_ministerio/posiciones',  label: 'Puestos',            icon: I.pin },
-      { to: '/lider_ministerio/programar',   label: 'Programar servicio', icon: I.calendar },
-      { to: '/lider_ministerio/tablero',     label: 'Rol del mes',        icon: I.dashboard },
-      { to: '/lider_ministerio/calendario',  label: 'Calendario de la iglesia', icon: I.church },
+      { to: '/lider_ministerio/programar',   label: 'Asignar puestos',    icon: I.calendar },
+      { to: '/lider_ministerio/voluntarios', label: 'Mi equipo',          icon: I.users },
+      { to: '/lider_ministerio/tablero',     label: 'Historial',          icon: I.clock },
       { to: '/avisos',                       label: 'Avisos',             icon: I.bell, badge: 'avisosNoLeidos' },
+      { to: '/lider_ministerio/calendario',  label: 'Eventos de la iglesia', icon: I.church },
+      { to: '/lider_ministerio/posiciones',  label: 'Crear puestos',      icon: I.pin },
       { to: '/lider_ministerio/configuracion', label: 'Mi cuenta',        icon: I.settings },
     ]},
   ],

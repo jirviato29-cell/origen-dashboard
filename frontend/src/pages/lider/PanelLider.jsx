@@ -52,7 +52,7 @@ export function LiderVoluntarios() {
 
 export function LiderPosiciones() {
   return (
-    <LiderShell sub="Escribe una vez los puestos de tu staff (por ejemplo, Puerta principal o Recibidor). Luego los repartes en Programar servicio.">
+    <LiderShell sub="Escribe una vez los puestos de tu staff (por ejemplo, Puerta principal o Recibidor). Luego los repartes en Asignar puestos.">
       <PosicionesMinisterio />
     </LiderShell>
   );
@@ -68,7 +68,7 @@ export function LiderProgramar() {
 
 export function LiderTablero() {
   return (
-    <LiderShell sub="Todo el mes de un vistazo: quién va en cada puesto y si ya confirmó. Para cambiar a alguien, usa Programar servicio.">
+    <LiderShell sub="Fechas que ya pasaron: a quién le tocó cada puesto y qué contestó.">
       <TableroServicio />
     </LiderShell>
   );

@@ -239,6 +239,7 @@ export const liderPosicionesApi = {
 // omite (null) para los domingos.
 export const liderProgramarApi = {
   getFechas:  (mes)             => http.get('/lider/programar/fechas', { params: { mes } }),
+  getHistorial: (mes)           => http.get('/lider/programar/historial', { params: { mes } }),
   getDetalle: (fecha, eventoId) => http.get('/lider/programar/detalle', {
     params: eventoId != null ? { fecha, evento_id: eventoId } : { fecha },
   }),
