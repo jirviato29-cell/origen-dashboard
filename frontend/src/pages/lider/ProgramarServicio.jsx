@@ -55,6 +55,20 @@ const CSS = `
 .prg-assign{display:flex;align-items:center;gap:7px;flex:1;min-width:210px;justify-content:flex-end;flex-wrap:wrap;}
 .prg-select{max-width:190px;padding:8px 10px;border-radius:9px;border:1.5px solid ${GRAY_200};font-size:13px;outline:none;box-sizing:border-box;color:${NAVY_900};font-family:inherit;background:#fff;cursor:pointer;}
 .prg-select:focus{border-color:${NAVY_900};}
+.prg-resumen{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 4px;font-size:13px;color:${GRAY_600};}
+.prg-resumen b{color:${NAVY_900};font-size:15px;}
+.prg-puestos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px;}
+.prg-puesto{border:1px solid ${GRAY_200};border-radius:14px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px;}
+.prg-puesto.vacio{border-style:dashed;border-color:#F2B48F;background:${ORANGE_50};}
+.prg-puesto-h{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.prg-puesto-n{font-size:15px;font-weight:800;color:${NAVY_900};}
+.prg-falta{font-size:11.5px;font-weight:800;color:${ORANGE_600};}
+.prg-quien{display:flex;align-items:center;gap:10px;}
+.prg-estado{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;}
+.prg-poner{max-width:none;width:100%;}
+.prg-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.prg-chip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:#E8F5EF;color:#0F7A49;}
+.prg-chip.gris{background:${GRAY_100};color:${GRAY_600};}
 .prg-conf{font-size:10.5px;font-weight:700;color:${GRAY_500};}
 `;
 
@@ -80,6 +94,16 @@ const estiloQuitar = (habilitado, hover) => ({
 
 const diaDeISO = (iso) => Number(iso.slice(8, 10));
 const inicial = (n) => (n || '?').trim().charAt(0).toUpperCase();
+const claveFecha = (f) => `${f.fecha}|${f.evento_id ?? 'dom'}`;
+const DIAS_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const dowDeISO = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d)).getUTCDay(); };
+// Cómo va la respuesta de cada quien a su puesto, en palabras claras.
+const ESTADO = {
+  pendiente:  { t: 'Esperando que confirme', c: '#B7791F', bg: '#FFF7E6' },
+  confirmado: { t: 'Confirmó', c: '#0F7A49', bg: '#E8F5EF' },
+  rechazado:  { t: 'No puede ir', c: '#D23B36', bg: '#FCEBEA' },
+};
+const veces = (n) => (n === 0 ? 'no le ha tocado este mes' : n === 1 ? '1 vez este mes' : `${n} veces este mes`);
 
 export default function ProgramarServicio() {
   const [fechaSel, setFechaSel] = useState(null);  // la elige el selector
@@ -90,6 +114,10 @@ export default function ProgramarServicio() {
   const [enviando, setEnviando] = useState(null);  // voluntario_id en proceso
   const [hoverQuitar, setHoverQuitar] = useState(null);
   const [recargaFechas, setRecargaFechas] = useState(0);
+  // Roster de TODAS las fechas del mes visible, para contar cuántas veces le
+  // toca a cada quien y repartir parejo (rolar).
+  const [fechasMes, setFechasMes] = useState([]);
+  const [rosterMes, setRosterMes] = useState({});   // clave → voluntarios[]
 
   // Catálogo de posiciones del ministerio (una vez).
   useEffect(() => {
@@ -122,6 +150,30 @@ export default function ProgramarServicio() {
     })();
     return () => { vivo = false; };
   }, [fechaSel]);
+
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const pares = await Promise.allSettled(fechasMes.map(f =>
+        liderProgramarApi.getDetalle(f.fecha, f.evento_id).then(r => [claveFecha(f), r.data?.voluntarios || []])));
+      if (!vivo) return;
+      const mapa = {};
+      for (const r of pares) if (r.status === 'fulfilled') mapa[r.value[0]] = r.value[1];
+      setRosterMes(mapa);
+    })();
+    return () => { vivo = false; };
+  }, [fechasMes]);
+
+  // El roster de la fecha elegida manda sobre el del mes (es el más reciente).
+  const vecesMes = useMemo(() => {
+    const cuenta = new Map();
+    const mapa = { ...rosterMes };
+    if (fechaSel && detalle) mapa[claveFecha(fechaSel)] = detalle.voluntarios;
+    for (const lista of Object.values(mapa)) {
+      for (const v of lista) if (v.asignacion_id) cuenta.set(v.voluntario_id, (cuenta.get(v.voluntario_id) || 0) + 1);
+    }
+    return cuenta;
+  }, [rosterMes, detalle, fechaSel]);
 
   const refrescarFechas = () => setRecargaFechas(n => n + 1);
 
@@ -182,6 +234,7 @@ export default function ProgramarServicio() {
   }, [detalle]);
 
   const sinPosiciones = posiciones.length === 0;
+  const libres = grupos.disponibles.filter(v => !v.asignacion_id);
 
   return (
     <div>
@@ -189,14 +242,15 @@ export default function ProgramarServicio() {
 
       {sinPosiciones && (
         <div className="prg-warn">
-          Primero crea las posiciones de tu ministerio en la pestaña{' '}
-          <Link to="/lider_ministerio/posiciones">Posiciones</Link>.
+          Primero escribe los puestos de tu staff en{' '}
+          <Link to="/lider_ministerio/posiciones">Puestos</Link>.
         </div>
       )}
 
       <SelectorFechasMinisterio
         onSelect={setFechaSel}
         onError={setError}
+        onFechas={setFechasMes}
         reloadSignal={recargaFechas}
       />
 
@@ -205,95 +259,115 @@ export default function ProgramarServicio() {
       {fechaSel && (
         <div className="prg-detalle">
           <div className="prg-detalle-t">
-            {fechaSel.nombre} · {diaDeISO(fechaSel.fecha)} {MESES[Number(fechaSel.fecha.slice(5, 7)) - 1]}
+            {fechaSel.nombre} · {DIAS_LARGO[dowDeISO(fechaSel.fecha)]} {diaDeISO(fechaSel.fecha)} de {MESES[Number(fechaSel.fecha.slice(5, 7)) - 1]}
           </div>
 
           {cargandoDetalle ? (
             <div className="prg-loading">Cargando equipo…</div>
           ) : !detalle || detalle.voluntarios.length === 0 ? (
             <div className="prg-empty" style={{ marginTop: 12 }}>
-              <div className="prg-empty-t">Todavía no tienes voluntarios en este ministerio</div>
+              <div className="prg-empty-t">Todavía no tienes voluntarios en tu staff</div>
               <div className="prg-empty-s">Da de alta a tu equipo en “Mis voluntarios”.</div>
             </div>
           ) : (
             <>
-              {/* Colaboradores */}
-              <div className="prg-group">
-                <div className="prg-group-h" style={{ color: VERDE }}>
-                  <span className="prg-group-dot" style={{ background: VERDE }} />
-                  Colaboradores ({grupos.disponibles.length})
-                </div>
-                {grupos.disponibles.length === 0 ? (
-                  <div className="prg-empty-s" style={{ paddingLeft: 2 }}>Nadie ha marcado “Sí colaboro” para esta fecha.</div>
-                ) : (
-                  <div className="prg-list">
-                    {grupos.disponibles.map((v) => {
-                      const ocupado = enviando === v.voluntario_id;
-                      const asignado = Boolean(v.asignacion_id);
-                      return (
-                        <div key={v.voluntario_id} className={`prg-row ${asignado ? 'prg-row-asig' : ''}`}>
-                          <div className="prg-avatar">{inicial(v.nombre)}</div>
-                          <div className="prg-info">
-                            <div className="prg-nombre">{v.nombre}</div>
-                            {asignado && v.estado_confirmacion && (
-                              <div className="prg-meta">
-                                Posición asignada · <span className="prg-conf">{v.estado_confirmacion}</span>
-                              </div>
-                            )}
-                            {asignado && v.estado_confirmacion === 'rechazado' && v.nota_puesto && (
-                              <div className="prg-meta">Su nota: “{v.nota_puesto}”</div>
-                            )}
-                          </div>
-                          <div className="prg-assign">
-                            <select
-                              className="prg-select"
-                              value={v.posicion_id ?? ''}
-                              disabled={ocupado || sinPosiciones}
-                              onChange={(e) => asignar(v, e.target.value)}
-                            >
-                              <option value="" disabled>{sinPosiciones ? 'Sin posiciones' : 'Elegir posición…'}</option>
-                              {posiciones.map(p => (
-                                <option key={p.id} value={p.id}>{p.nombre}</option>
-                              ))}
-                            </select>
-                            {asignado && (
-                              <button
-                                style={estiloQuitar(!ocupado, hoverQuitar === v.voluntario_id)}
-                                onMouseEnter={() => setHoverQuitar(v.voluntario_id)}
-                                onMouseLeave={() => setHoverQuitar(null)}
-                                onClick={() => quitar(v)}
-                                disabled={ocupado}
-                              >
-                                {ocupado ? '…' : 'Quitar'}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+              <div className="prg-resumen">
+                <span><b>{grupos.disponibles.length}</b> pueden ir</span>
+                <span><b>{libres.length}</b> sin puesto</span>
+                <span><b>{grupos.sinResponder.length}</b> no han contestado</span>
               </div>
 
-              {/* Sin responder */}
-              {grupos.sinResponder.length > 0 && (
-                <div className="prg-group">
-                  <div className="prg-group-h" style={{ color: GRAY_500 }}>
-                    <span className="prg-group-dot" style={{ background: GRAY_500 }} />
-                    Sin responder ({grupos.sinResponder.length})
-                  </div>
-                  <div className="prg-list">
-                    {grupos.sinResponder.map((v) => (
-                      <div key={v.voluntario_id} className="prg-row">
-                        <div className="prg-avatar">{inicial(v.nombre)}</div>
-                        <div className="prg-info"><div className="prg-nombre">{v.nombre}</div></div>
+              {/* Un cuadro por puesto: quién va y cómo va su respuesta. */}
+              <div className="prg-puestos">
+                {posiciones.map((p) => {
+                  const enPuesto = (detalle.voluntarios || []).filter(v => v.posicion_id === p.id);
+                  return (
+                    <div key={p.id} className={`prg-puesto${enPuesto.length ? '' : ' vacio'}`}>
+                      <div className="prg-puesto-h">
+                        <span className="prg-puesto-n">{p.nombre}</span>
+                        {!enPuesto.length && <span className="prg-falta">Falta alguien</span>}
                       </div>
+                      {enPuesto.map((v) => {
+                        const est = ESTADO[v.estado_confirmacion] || ESTADO.pendiente;
+                        const ocupado = enviando === v.voluntario_id;
+                        return (
+                          <div key={v.voluntario_id} className="prg-quien">
+                            <div className="prg-avatar">{inicial(v.nombre)}</div>
+                            <div className="prg-info">
+                              <div className="prg-nombre">{v.nombre}</div>
+                              <span className="prg-estado" style={{ color: est.c, background: est.bg }}>{est.t}</span>
+                              {v.estado_confirmacion === 'rechazado' && v.nota_puesto && (
+                                <div className="prg-meta">Su nota: “{v.nota_puesto}”</div>
+                              )}
+                            </div>
+                            <button
+                              style={estiloQuitar(!ocupado, hoverQuitar === v.voluntario_id)}
+                              onMouseEnter={() => setHoverQuitar(v.voluntario_id)}
+                              onMouseLeave={() => setHoverQuitar(null)}
+                              onClick={() => quitar(v)}
+                              disabled={ocupado}
+                            >
+                              {ocupado ? '…' : 'Quitar'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                      {libres.length > 0 && (
+                        <select
+                          className="prg-select prg-poner"
+                          value=""
+                          disabled={enviando != null}
+                          onChange={(e) => {
+                            const v = libres.find(x => String(x.voluntario_id) === e.target.value);
+                            if (v) asignar(v, p.id);
+                          }}
+                        >
+                          <option value="">{enPuesto.length ? '+ Poner a alguien más' : '+ Escoge quién va'}</option>
+                          {[...libres]
+                            .sort((x, y) => (vecesMes.get(x.voluntario_id) || 0) - (vecesMes.get(y.voluntario_id) || 0) || x.nombre.localeCompare(y.nombre))
+                            .map(v => (
+                              <option key={v.voluntario_id} value={v.voluntario_id}>
+                                {v.nombre} · {veces(vecesMes.get(v.voluntario_id) || 0)}
+                              </option>
+                            ))}
+                        </select>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {grupos.disponibles.length === 0 && (
+                <div className="prg-empty-s" style={{ marginTop: 10 }}>Nadie ha dicho que puede ir en esta fecha todavía.</div>
+              )}
+
+              {libres.length > 0 && (
+                <div className="prg-group">
+                  <div className="prg-group-h" style={{ color: VERDE }}>
+                    <span className="prg-group-dot" style={{ background: VERDE }} />
+                    Pueden ir y todavía no tienen puesto ({libres.length})
+                  </div>
+                  <div className="prg-chips">
+                    {libres.map(v => (
+                      <span key={v.voluntario_id} className="prg-chip">{v.nombre} · {veces(vecesMes.get(v.voluntario_id) || 0)}</span>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* No pueden esta fecha */}
+              {grupos.sinResponder.length > 0 && (
+                <div className="prg-group">
+                  <div className="prg-group-h" style={{ color: GRAY_500 }}>
+                    <span className="prg-group-dot" style={{ background: GRAY_500 }} />
+                    No han contestado si pueden ({grupos.sinResponder.length})
+                  </div>
+                  <div className="prg-chips">
+                    {grupos.sinResponder.map(v => <span key={v.voluntario_id} className="prg-chip gris">{v.nombre}</span>)}
+                  </div>
+                  <div className="prg-empty-s" style={{ marginTop: 6 }}>Para darles puesto, primero tienen que marcar que pueden en su portal.</div>
+                </div>
+              )}
+
               {grupos.noPueden.length > 0 && (
                 <div className="prg-group">
                   <div className="prg-group-h" style={{ color: ROJO }}>

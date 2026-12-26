@@ -20,7 +20,7 @@ const TABS = [
 // Posiciones, calendario y su cuenta siguen en el menú de tres rayas.
 const TABS_LIDER = [
   { to: '/lider_ministerio/programar',   label: 'Programar',  icon: I.calendar },
-  { to: '/lider_ministerio/tablero',     label: 'Equipo',     icon: I.dashboard },
+  { to: '/lider_ministerio/tablero',     label: 'Rol',        icon: I.dashboard },
   { to: '/lider_ministerio/voluntarios', label: 'Voluntarios', icon: I.users },
   { to: '/avisos',                       label: 'Avisos',     icon: I.bell, badge: 'avisos' },
 ];

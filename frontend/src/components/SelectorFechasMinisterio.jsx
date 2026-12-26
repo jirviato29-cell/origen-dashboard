@@ -103,7 +103,7 @@ const dowDeISO = (iso) => {
 // Clave estable de una fecha (fecha + evento, o 'dom' para domingos sin evento).
 const claveFecha = (f) => `${f.fecha}|${f.evento_id ?? 'dom'}`;
 
-export default function SelectorFechasMinisterio({ onSelect, onError, reloadSignal = 0 }) {
+export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, reloadSignal = 0 }) {
   // Mismos mapas de color que el calendario de stewardship (provider app-wide).
   const { tipoCellBg = {}, tipoColor = {} } = useTiposEvento() || {};
   const [mes, setMes] = useState(mesDeHoy);
@@ -121,6 +121,7 @@ export default function SelectorFechasMinisterio({ onSelect, onError, reloadSign
         if (!vivo) return;
         const lista = Array.isArray(data.fechas) ? data.fechas : [];
         setFechas(lista);
+        onFechas?.(lista);
         onError?.('');
         // Conserva la selección si sigue existiendo; si no, elige la primera.
         setSel(prev => {
@@ -185,22 +186,22 @@ export default function SelectorFechasMinisterio({ onSelect, onError, reloadSign
                   </div>
                   <div className="sfm-chip-nombre">{f.nombre}</div>
                   <div className="sfm-conts">
-                    <span className="sfm-c" style={{ color: VERDE }} title="Colaboradores">
+                    <span className="sfm-c" style={{ color: VERDE }} title="Pueden ir">
                       <span className="sfm-c-dot" style={{ background: VERDE }} />{f.disponibles}</span>
                     <span className="sfm-c" style={{ color: ROJO }} title="No pueden esta fecha">
                       <span className="sfm-c-dot" style={{ background: ROJO }} />{f.no_disponibles}</span>
-                    <span className="sfm-c" style={{ color: GRAY_500 }} title="Sin responder">
+                    <span className="sfm-c" style={{ color: GRAY_500 }} title="No han contestado">
                       <span className="sfm-c-dot" style={{ background: GRAY_500 }} />{f.sin_responder}</span>
                   </div>
-                  {f.asignados > 0 && <span className="sfm-chip-asig">{f.asignados} asignados</span>}
+                  {f.asignados > 0 && <span className="sfm-chip-asig">{f.asignados} con puesto</span>}
                 </button>
               );
             })}
           </div>
           <div className="sfm-leg">
-            <span className="sfm-leg-i"><span className="sfm-leg-dot" style={{ background: VERDE }} />colaboradores</span>
+            <span className="sfm-leg-i"><span className="sfm-leg-dot" style={{ background: VERDE }} />pueden ir</span>
             <span className="sfm-leg-i"><span className="sfm-leg-dot" style={{ background: ROJO }} />no pueden esta fecha</span>
-            <span className="sfm-leg-i"><span className="sfm-leg-dot" style={{ background: GRAY_500 }} />sin responder</span>
+            <span className="sfm-leg-i"><span className="sfm-leg-dot" style={{ background: GRAY_500 }} />no han contestado</span>
           </div>
         </>
       )}
