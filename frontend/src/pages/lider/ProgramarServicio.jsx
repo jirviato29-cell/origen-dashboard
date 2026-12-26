@@ -69,6 +69,19 @@ const CSS = `
 .prg-otros b{color:${NAVY_900};}
 .prg-rol{margin-top:12px;}
 .prg-rol-btn{width:100%;min-height:46px;border-radius:12px;border:none;background:#1FA855;color:#fff;font-size:15px;cursor:pointer;}
+.prg-rol-conf{border:2px solid #1FA855;border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:10px;}
+.prg-rol-conf-t{font-size:16px;font-weight:800;color:${NAVY_900};}
+.prg-rol-tabla{display:flex;flex-direction:column;border:1px solid ${GRAY_200};border-radius:10px;overflow:hidden;}
+.prg-rol-tr{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border-top:1px solid ${GRAY_100};flex-wrap:wrap;}
+.prg-rol-tr:first-child{border-top:none;}
+.prg-rol-tn{font-size:13.5px;font-weight:700;color:${NAVY_900};}
+.prg-rol-tp{font-size:12.5px;color:${GRAY_600};}
+.prg-rol-te{font-size:12px;font-weight:800;margin-left:auto;}
+.prg-rol-aviso{font-size:12.5px;font-weight:700;color:#B7791F;background:#FFF7E6;border-radius:10px;padding:8px 10px;}
+.prg-rol-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.prg-rol-volver{width:100%;min-height:46px;border-radius:12px;border:1.5px solid ${GRAY_200};background:#fff;color:${NAVY_900};font-size:15px;cursor:pointer;}
+.prg-rol-fin{font-size:13px;font-weight:700;color:${GRAY_600};}
+.prg-rol-fin.listo{color:#0F7A49;}
 .prg-rol-lista{margin-top:10px;display:flex;flex-direction:column;gap:10px;}
 .prg-rol-ayuda{font-size:12.5px;color:${GRAY_600};}
 .prg-rol-item{border:1px solid ${GRAY_200};border-radius:12px;padding:11px 12px;background:#fff;display:flex;flex-direction:column;gap:7px;}
@@ -158,7 +171,7 @@ export default function ProgramarServicio() {
   // toca a cada quien y repartir parejo (rolar).
   const [fechasMes, setFechasMes] = useState([]);
   const [rosterMes, setRosterMes] = useState({});   // clave → voluntarios[]
-  const [verRol, setVerRol] = useState(false);
+  const [verRol, setVerRol] = useState('no'); // 'no' | 'revisar' | 'mandar'
   const [abiertos, setAbiertos] = useState(() => new Set()); // "fecha|evento|voluntario" ya abiertos en WhatsApp
 
   // Catálogo de posiciones del ministerio (una vez).
@@ -298,7 +311,7 @@ export default function ProgramarServicio() {
       )}
 
       <SelectorFechasMinisterio
-        onSelect={setFechaSel}
+        onSelect={(f) => { setFechaSel(f); setVerRol('no'); }}
         onError={setError}
         onFechas={setFechasMes}
         faltaEn={faltaEn}
@@ -336,15 +349,55 @@ export default function ProgramarServicio() {
                 const conPuesto = (detalle.voluntarios || []).filter(v => v.asignacion_id && v.estado_confirmacion !== 'rechazado');
                 if (!conPuesto.length) return null;
                 const base = claveFecha(fechaSel);
+                const vacios = posiciones.filter(p => !(detalle.voluntarios || []).some(v => v.posicion_id === p.id));
+                const sinWa = conPuesto.filter(v => !telWa(v.whatsapp));
+                const conWa = conPuesto.filter(v => telWa(v.whatsapp));
+                const abiertosAqui = conWa.filter(v => abiertos.has(`${base}|${v.voluntario_id}`)).length;
+                const cuando = cuandoTexto(fechaSel.fecha);
                 return (
                   <div className="prg-rol">
-                    <button type="button" className="prg-rol-btn" style={FUENTE_BTN} onClick={() => setVerRol(x => !x)} aria-expanded={verRol}>
-                      {verRol ? 'Cerrar' : `Mandar rol por WhatsApp (${conPuesto.length})`}
-                    </button>
-                    {verRol && (
+                    {verRol === 'no' && (
+                      <button type="button" className="prg-rol-btn" style={FUENTE_BTN} onClick={() => setVerRol('revisar')}>
+                        Mandar rol por WhatsApp ({conPuesto.length})
+                      </button>
+                    )}
+
+                    {verRol === 'revisar' && (
+                      <div className="prg-rol-conf">
+                        <div className="prg-rol-conf-t">¿Mandar el rol {fechaSel.evento_id ? `de ${fechaSel.nombre}, ` : 'del '}{cuando.replace(/^el /, '')}?</div>
+                        <div className="prg-rol-ayuda">Así va a quedar. A quien no ha confirmado, el mensaje también le pide confirmar.</div>
+                        <div className="prg-rol-tabla">
+                          {conPuesto.map(v => (
+                            <div key={v.voluntario_id} className="prg-rol-tr">
+                              <span className="prg-rol-tn">{v.nombre}</span>
+                              <span className="prg-rol-tp">{v.posicion}</span>
+                              <span className="prg-rol-te" style={{ color: v.estado_confirmacion === 'confirmado' ? '#0F7A49' : '#B7791F' }}>
+                                {v.estado_confirmacion === 'confirmado' ? 'Confirmó' : 'No ha confirmado'}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                        {vacios.length > 0 && (
+                          <div className="prg-rol-aviso">Sin nadie todavía: {vacios.map(p => p.nombre).join(', ')}.</div>
+                        )}
+                        {sinWa.length > 0 && (
+                          <div className="prg-rol-aviso">Sin WhatsApp registrado (a ellos no les llega): {sinWa.map(v => v.nombre).join(', ')}.</div>
+                        )}
+                        <div className="prg-rol-btns">
+                          <button type="button" className="prg-rol-btn" style={{ ...FUENTE_BTN, flex: 1 }} onClick={() => setVerRol('mandar')} disabled={!conWa.length}>
+                            Sí, mandar
+                          </button>
+                          <button type="button" className="prg-rol-volver" style={{ ...FUENTE_BTN, flex: 1 }} onClick={() => setVerRol('no')}>
+                            Regresar a revisar
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {verRol === 'mandar' && (
                       <div className="prg-rol-lista">
                         <div className="prg-rol-ayuda">Toca “Abrir WhatsApp” en cada persona y ahí dale enviar. El mensaje ya va escrito.</div>
-                        {conPuesto.map(v => {
+                        {conWa.map(v => {
                           const tel = telWa(v.whatsapp);
                           const texto = mensajeRol(v, fechaSel);
                           const k = `${base}|${v.voluntario_id}`;
@@ -357,18 +410,22 @@ export default function ProgramarServicio() {
                                 {v.estado_confirmacion !== 'confirmado' && <span className="prg-rol-falta">No ha confirmado</span>}
                               </div>
                               <div className="prg-rol-msg">“{texto}”</div>
-                              {tel ? (
-                                <a className="prg-rol-wa" style={{ ...FUENTE_BTN, background: yaAbierto ? '#E8F5EF' : '#1FA855', color: yaAbierto ? '#0F7A49' : '#fff' }}
-                                  href={`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener noreferrer"
-                                  onClick={() => setAbiertos(prev => new Set(prev).add(k))}>
-                                  {yaAbierto ? 'Ya lo abriste · abrir otra vez' : 'Abrir WhatsApp'}
-                                </a>
-                              ) : (
-                                <div className="prg-rol-sin">No tiene WhatsApp registrado. Pídeselo o agrégalo en Mi equipo.</div>
-                              )}
+                              <a className="prg-rol-wa" style={{ ...FUENTE_BTN, background: yaAbierto ? '#E8F5EF' : '#1FA855', color: yaAbierto ? '#0F7A49' : '#fff' }}
+                                href={`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener noreferrer"
+                                onClick={() => setAbiertos(prev => new Set(prev).add(k))}>
+                                {yaAbierto ? 'Ya lo abriste · abrir otra vez' : 'Abrir WhatsApp'}
+                              </a>
                             </div>
                           );
                         })}
+                        <div className={`prg-rol-fin${abiertosAqui === conWa.length ? ' listo' : ''}`}>
+                          {abiertosAqui === conWa.length
+                            ? `Listo: abriste los ${conWa.length} mensajes. Revisa en tu WhatsApp que se hayan enviado.`
+                            : `Llevas ${abiertosAqui} de ${conWa.length}.`}
+                        </div>
+                        <button type="button" className="prg-rol-volver" style={FUENTE_BTN} onClick={() => setVerRol('no')}>
+                          {abiertosAqui === conWa.length ? 'Terminar' : 'Cerrar'}
+                        </button>
                       </div>
                     )}
                   </div>
