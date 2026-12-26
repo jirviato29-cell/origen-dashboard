@@ -60,7 +60,7 @@ export function LiderPosiciones() {
 
 export function LiderProgramar() {
   return (
-    <LiderShell sub="1. Toca una fecha.  2. En cada puesto, escoge quién va.  3. Cada quien confirma desde su portal.">
+    <LiderShell sub="Toca una fecha y, en cada puesto, escoge quién va. Ellos confirman desde su portal.">
       <ProgramarServicio />
     </LiderShell>
   );

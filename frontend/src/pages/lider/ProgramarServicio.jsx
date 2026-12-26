@@ -14,7 +14,6 @@ const NAVY_900   = '#112540';
 const ORANGE_50  = '#FFF4EE';
 const ORANGE_600 = '#E0561B';
 const ORANGE_500 = '#FF6B2B';
-const VERDE      = '#15915A';
 const ROJO       = '#D23B36';
 const ROJO_50    = '#FCEBEA';
 const GRAY_700   = '#3D4654';
@@ -55,8 +54,8 @@ const CSS = `
 .prg-assign{display:flex;align-items:center;gap:7px;flex:1;min-width:210px;justify-content:flex-end;flex-wrap:wrap;}
 .prg-select{max-width:190px;padding:8px 10px;border-radius:9px;border:1.5px solid ${GRAY_200};font-size:13px;outline:none;box-sizing:border-box;color:${NAVY_900};font-family:inherit;background:#fff;cursor:pointer;}
 .prg-select:focus{border-color:${NAVY_900};}
-.prg-resumen{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 4px;font-size:13px;color:${GRAY_600};}
-.prg-resumen b{color:${NAVY_900};font-size:15px;}
+.prg-resumen{display:inline-block;margin:8px 0 2px;font-size:13px;font-weight:800;padding:5px 11px;border-radius:999px;background:${ORANGE_50};color:${ORANGE_600};}
+.prg-resumen.listo{background:#E8F5EF;color:#0F7A49;}
 .prg-puestos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px;}
 .prg-puesto{border:1px solid ${GRAY_200};border-radius:14px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px;}
 .prg-puesto.vacio{border-style:dashed;border-color:#F2B48F;background:${ORANGE_50};}
@@ -66,9 +65,8 @@ const CSS = `
 .prg-quien{display:flex;align-items:center;gap:10px;}
 .prg-estado{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;}
 .prg-poner{max-width:none;width:100%;}
-.prg-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.prg-chip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:#E8F5EF;color:#0F7A49;}
-.prg-chip.gris{background:${GRAY_100};color:${GRAY_600};}
+.prg-otros{margin-top:14px;padding:10px 12px;border-radius:12px;background:${GRAY_50};font-size:12.5px;color:${GRAY_600};display:flex;flex-direction:column;gap:5px;line-height:1.4;}
+.prg-otros b{color:${NAVY_900};}
 .prg-conf{font-size:10.5px;font-weight:700;color:${GRAY_500};}
 `;
 
@@ -103,7 +101,7 @@ const ESTADO = {
   confirmado: { t: 'Confirmó', c: '#0F7A49', bg: '#E8F5EF' },
   rechazado:  { t: 'No puede ir', c: '#D23B36', bg: '#FCEBEA' },
 };
-const veces = (n) => (n === 0 ? 'no le ha tocado este mes' : n === 1 ? '1 vez este mes' : `${n} veces este mes`);
+const veces = (n) => (n === 0 ? 'no le ha tocado' : n === 1 ? 'le tocó 1 vez' : `le tocó ${n} veces`);
 
 export default function ProgramarServicio() {
   const [fechaSel, setFechaSel] = useState(null);  // la elige el selector
@@ -271,11 +269,14 @@ export default function ProgramarServicio() {
             </div>
           ) : (
             <>
-              <div className="prg-resumen">
-                <span><b>{grupos.disponibles.length}</b> pueden ir</span>
-                <span><b>{libres.length}</b> sin puesto</span>
-                <span><b>{grupos.sinResponder.length}</b> no han contestado</span>
-              </div>
+              {(() => {
+                const faltan = posiciones.filter(p => !(detalle.voluntarios || []).some(v => v.posicion_id === p.id)).length;
+                return (
+                  <div className={`prg-resumen${faltan ? '' : ' listo'}`}>
+                    {faltan === 0 ? 'Todos los puestos tienen a alguien' : faltan === 1 ? 'Falta llenar 1 puesto' : `Faltan llenar ${faltan} puestos`}
+                  </div>
+                );
+              })()}
 
               {/* Un cuadro por puesto: quién va y cómo va su respuesta. */}
               <div className="prg-puestos">
@@ -341,50 +342,14 @@ export default function ProgramarServicio() {
                 <div className="prg-empty-s" style={{ marginTop: 10 }}>Nadie ha dicho que puede ir en esta fecha todavía.</div>
               )}
 
-              {libres.length > 0 && (
-                <div className="prg-group">
-                  <div className="prg-group-h" style={{ color: VERDE }}>
-                    <span className="prg-group-dot" style={{ background: VERDE }} />
-                    Pueden ir y todavía no tienen puesto ({libres.length})
-                  </div>
-                  <div className="prg-chips">
-                    {libres.map(v => (
-                      <span key={v.voluntario_id} className="prg-chip">{v.nombre} · {veces(vecesMes.get(v.voluntario_id) || 0)}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {grupos.sinResponder.length > 0 && (
-                <div className="prg-group">
-                  <div className="prg-group-h" style={{ color: GRAY_500 }}>
-                    <span className="prg-group-dot" style={{ background: GRAY_500 }} />
-                    No han contestado si pueden ({grupos.sinResponder.length})
-                  </div>
-                  <div className="prg-chips">
-                    {grupos.sinResponder.map(v => <span key={v.voluntario_id} className="prg-chip gris">{v.nombre}</span>)}
-                  </div>
-                  <div className="prg-empty-s" style={{ marginTop: 6 }}>Para darles puesto, primero tienen que marcar que pueden en su portal.</div>
-                </div>
-              )}
-
-              {grupos.noPueden.length > 0 && (
-                <div className="prg-group">
-                  <div className="prg-group-h" style={{ color: ROJO }}>
-                    <span className="prg-group-dot" style={{ background: ROJO }} />
-                    No pueden esta fecha ({grupos.noPueden.length})
-                  </div>
-                  <div className="prg-list">
-                    {grupos.noPueden.map((v) => (
-                      <div key={v.voluntario_id} className="prg-row" style={{ background: ROJO_50, borderColor: '#F3CBC9' }}>
-                        <div className="prg-avatar">{inicial(v.nombre)}</div>
-                        <div className="prg-info">
-                          <div className="prg-nombre">{v.nombre}</div>
-                          {v.nota_disponibilidad && <div className="prg-meta">Su nota: “{v.nota_disponibilidad}”</div>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+              {(grupos.sinResponder.length > 0 || grupos.noPueden.length > 0) && (
+                <div className="prg-otros">
+                  {grupos.sinResponder.length > 0 && (
+                    <div><b>No han contestado:</b> {grupos.sinResponder.map(v => v.nombre).join(', ')}</div>
+                  )}
+                  {grupos.noPueden.map(v => (
+                    <div key={v.voluntario_id}><b style={{ color: ROJO }}>No puede:</b> {v.nombre}{v.nota_disponibilidad ? ` · “${v.nota_disponibilidad}”` : ''}</div>
+                  ))}
                 </div>
               )}
             </>

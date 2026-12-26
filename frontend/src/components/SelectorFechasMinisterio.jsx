@@ -19,8 +19,6 @@ const NAVY_900   = '#112540';
 const ORANGE_500 = '#FF6B2B';
 const ORANGE_600 = '#E0561B';
 const ORANGE_50  = '#FFF4EE';
-const VERDE      = '#15915A';
-const ROJO       = '#D23B36';
 const GRAY_500   = '#7A8699';
 const GRAY_300   = '#CBD2DC';
 const GRAY_200   = '#E2E6EC';
@@ -43,13 +41,8 @@ const CSS = `
 .sfm-chip-dow{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${GRAY_500};}
 .sfm-chip-nombre{font-size:12px;font-weight:700;color:${NAVY_900};line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
 /* Contadores compactos: tres números con color (verde/rojo/gris). */
-.sfm-conts{display:flex;align-items:center;gap:11px;}
-.sfm-c{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;}
-.sfm-c-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.sfm-una{font-size:11.5px;font-weight:700;color:${GRAY_500};}
 .sfm-chip-asig{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.02em;padding:2px 7px;border-radius:5px;background:${ORANGE_50};color:${ORANGE_600};align-self:flex-start;}
-.sfm-leg{display:flex;flex-wrap:wrap;gap:5px 14px;margin:8px 2px 0;font-size:11px;color:${GRAY_500};font-weight:600;}
-.sfm-leg-i{display:inline-flex;align-items:center;gap:6px;}
-.sfm-leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
 
 .sfm-empty{padding:22px 16px;text-align:center;border:1px dashed ${GRAY_200};border-radius:12px;background:${GRAY_50};}
 .sfm-empty-t{font-size:13px;font-weight:700;color:${NAVY_900};}
@@ -185,23 +178,10 @@ export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, 
                     <span className="sfm-chip-dow">{DIAS_SEM[dowDeISO(f.fecha)]}</span>
                   </div>
                   <div className="sfm-chip-nombre">{f.nombre}</div>
-                  <div className="sfm-conts">
-                    <span className="sfm-c" style={{ color: VERDE }} title="Pueden ir">
-                      <span className="sfm-c-dot" style={{ background: VERDE }} />{f.disponibles}</span>
-                    <span className="sfm-c" style={{ color: ROJO }} title="No pueden esta fecha">
-                      <span className="sfm-c-dot" style={{ background: ROJO }} />{f.no_disponibles}</span>
-                    <span className="sfm-c" style={{ color: GRAY_500 }} title="No han contestado">
-                      <span className="sfm-c-dot" style={{ background: GRAY_500 }} />{f.sin_responder}</span>
-                  </div>
-                  {f.asignados > 0 && <span className="sfm-chip-asig">{f.asignados} con puesto</span>}
+                  <div className="sfm-una">{f.disponibles} pueden · {f.asignados} con puesto</div>
                 </button>
               );
             })}
-          </div>
-          <div className="sfm-leg">
-            <span className="sfm-leg-i"><span className="sfm-leg-dot" style={{ background: VERDE }} />pueden ir</span>
-            <span className="sfm-leg-i"><span className="sfm-leg-dot" style={{ background: ROJO }} />no pueden esta fecha</span>
-            <span className="sfm-leg-i"><span className="sfm-leg-dot" style={{ background: GRAY_500 }} />no han contestado</span>
           </div>
         </>
       )}

@@ -171,7 +171,7 @@ function AppRoutes() {
       <Route path="/lider_ministerio" element={
         <ProtectedLider><Layout /></ProtectedLider>
       }>
-        <Route index element={<Navigate to="/lider_ministerio/voluntarios" replace />} />
+        <Route index element={<Navigate to="/lider_ministerio/programar" replace />} />
         <Route path="voluntarios" element={<LiderVoluntarios />} />
         <Route path="posiciones"  element={<LiderPosiciones />} />
         <Route path="programar"   element={<LiderProgramar />} />
