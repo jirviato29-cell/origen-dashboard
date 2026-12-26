@@ -269,6 +269,7 @@ router.get('/detalle', async (req, res) => {
               v.id            AS voluntario_id,
               u.nombre        AS nombre,
               u.apodo         AS apodo,
+              v.whatsapp      AS whatsapp,
               d.estado        AS disponibilidad,
               d.nota          AS nota_disponibilidad,
               a.id            AS asignacion_id,

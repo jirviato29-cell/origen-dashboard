@@ -67,6 +67,17 @@ const CSS = `
 .prg-poner{max-width:none;width:100%;}
 .prg-otros{margin-top:14px;padding:10px 12px;border-radius:12px;background:${GRAY_50};font-size:12.5px;color:${GRAY_600};display:flex;flex-direction:column;gap:5px;line-height:1.4;}
 .prg-otros b{color:${NAVY_900};}
+.prg-rol{margin-top:12px;}
+.prg-rol-btn{width:100%;min-height:46px;border-radius:12px;border:none;background:#1FA855;color:#fff;font-size:15px;cursor:pointer;}
+.prg-rol-lista{margin-top:10px;display:flex;flex-direction:column;gap:10px;}
+.prg-rol-ayuda{font-size:12.5px;color:${GRAY_600};}
+.prg-rol-item{border:1px solid ${GRAY_200};border-radius:12px;padding:11px 12px;background:#fff;display:flex;flex-direction:column;gap:7px;}
+.prg-rol-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.prg-rol-pos{font-size:12.5px;color:${GRAY_600};font-weight:700;}
+.prg-rol-falta{font-size:11.5px;font-weight:800;color:#B7791F;background:#FFF7E6;padding:2px 8px;border-radius:999px;}
+.prg-rol-msg{font-size:13px;color:#33404F;line-height:1.45;background:${GRAY_50};border-radius:10px;padding:8px 10px;}
+.prg-rol-wa{display:inline-flex;align-self:flex-start;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;font-size:14px;text-decoration:none;}
+.prg-rol-sin{font-size:12.5px;color:#B7791F;font-weight:700;}
 .prg-conf{font-size:10.5px;font-weight:700;color:${GRAY_500};}
 `;
 
@@ -101,6 +112,30 @@ const ESTADO = {
   confirmado: { t: 'Confirmó', c: '#0F7A49', bg: '#E8F5EF' },
   rechazado:  { t: 'No puede ir', c: '#D23B36', bg: '#FCEBEA' },
 };
+// ── Mandar rol: un WhatsApp personal a cada quien que tiene puesto ──────────
+// El líder lo manda desde su propio WhatsApp (wa.me). No sabemos si de verdad
+// lo envió, así que solo marcamos "ya lo abriste".
+const MESES_TXT = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function cuandoTexto(fecha) {
+  const d = DIAS_LARGO[dowDeISO(fecha)];
+  return `el ${d} ${Number(fecha.slice(8, 10))} de ${MESES_TXT[Number(fecha.slice(5, 7)) - 1]}`;
+}
+function mensajeRol(v, fechaSel) {
+  const nombre = (v.apodo || v.nombre || '').trim().split(/\s+/)[0];
+  const dondeCuando = fechaSel.evento_id
+    ? `en ${fechaSel.nombre}, ${cuandoTexto(fechaSel.fecha)}`
+    : cuandoTexto(fechaSel.fecha);
+  if (v.estado_confirmacion === 'confirmado') {
+    return `Hola, ${nombre}. Te recuerdo que ${dondeCuando} te toca el puesto de ${v.posicion}. Gracias por confirmar, nos vemos allá.`;
+  }
+  return `Hola, ${nombre}. ${dondeCuando.charAt(0).toUpperCase() + dondeCuando.slice(1)} te toca el puesto de ${v.posicion}. ¿Me confirmas en tu portal que sí puedes? Gracias, familia.`;
+}
+const telWa = (w) => {
+  const d = String(w || '').replace(/\D/g, '').slice(-10);
+  return d.length === 10 ? `52${d}` : null;
+};
+
 const veces = (n) => (n === 0 ? 'no le ha tocado' : n === 1 ? 'le tocó 1 vez' : `le tocó ${n} veces`);
 
 export default function ProgramarServicio() {
@@ -123,6 +158,8 @@ export default function ProgramarServicio() {
   // toca a cada quien y repartir parejo (rolar).
   const [fechasMes, setFechasMes] = useState([]);
   const [rosterMes, setRosterMes] = useState({});   // clave → voluntarios[]
+  const [verRol, setVerRol] = useState(false);
+  const [abiertos, setAbiertos] = useState(() => new Set()); // "fecha|evento|voluntario" ya abiertos en WhatsApp
 
   // Catálogo de posiciones del ministerio (una vez).
   useEffect(() => {
@@ -291,6 +328,49 @@ export default function ProgramarServicio() {
                 return (
                   <div className={`prg-resumen${faltan ? '' : ' listo'}`}>
                     {faltan === 0 ? 'Todos los puestos tienen a alguien' : faltan === 1 ? 'Falta llenar 1 puesto' : `Faltan llenar ${faltan} puestos`}
+                  </div>
+                );
+              })()}
+
+              {(() => {
+                const conPuesto = (detalle.voluntarios || []).filter(v => v.asignacion_id && v.estado_confirmacion !== 'rechazado');
+                if (!conPuesto.length) return null;
+                const base = claveFecha(fechaSel);
+                return (
+                  <div className="prg-rol">
+                    <button type="button" className="prg-rol-btn" style={FUENTE_BTN} onClick={() => setVerRol(x => !x)} aria-expanded={verRol}>
+                      {verRol ? 'Cerrar' : `Mandar rol por WhatsApp (${conPuesto.length})`}
+                    </button>
+                    {verRol && (
+                      <div className="prg-rol-lista">
+                        <div className="prg-rol-ayuda">Toca “Abrir WhatsApp” en cada persona y ahí dale enviar. El mensaje ya va escrito.</div>
+                        {conPuesto.map(v => {
+                          const tel = telWa(v.whatsapp);
+                          const texto = mensajeRol(v, fechaSel);
+                          const k = `${base}|${v.voluntario_id}`;
+                          const yaAbierto = abiertos.has(k);
+                          return (
+                            <div key={v.voluntario_id} className="prg-rol-item">
+                              <div className="prg-rol-top">
+                                <span className="prg-nombre">{v.nombre}</span>
+                                <span className="prg-rol-pos">{v.posicion}</span>
+                                {v.estado_confirmacion !== 'confirmado' && <span className="prg-rol-falta">No ha confirmado</span>}
+                              </div>
+                              <div className="prg-rol-msg">“{texto}”</div>
+                              {tel ? (
+                                <a className="prg-rol-wa" style={{ ...FUENTE_BTN, background: yaAbierto ? '#E8F5EF' : '#1FA855', color: yaAbierto ? '#0F7A49' : '#fff' }}
+                                  href={`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener noreferrer"
+                                  onClick={() => setAbiertos(prev => new Set(prev).add(k))}>
+                                  {yaAbierto ? 'Ya lo abriste · abrir otra vez' : 'Abrir WhatsApp'}
+                                </a>
+                              ) : (
+                                <div className="prg-rol-sin">No tiene WhatsApp registrado. Pídeselo o agrégalo en Mi equipo.</div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })()}
