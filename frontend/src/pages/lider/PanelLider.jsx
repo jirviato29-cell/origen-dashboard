@@ -76,7 +76,7 @@ export function LiderTablero() {
 
 export function LiderCalendario() {
   return (
-    <LiderShell sub="Calendario del mes. Los eventos donde participa tu ministerio van resaltados." bare>
+    <LiderShell sub="Todos los eventos de la iglesia. Los que van en naranja son donde sirve tu staff.">
       <CalendarioLider />
     </LiderShell>
   );

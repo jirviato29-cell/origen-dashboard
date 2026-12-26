@@ -1,196 +1,156 @@
 import { useEffect, useMemo, useState } from 'react';
-import { temaCampus } from '../../theme/campusTema';
+import { Link } from 'react-router-dom';
 import { calendarioApi } from '../../services/api';
-import Modal from '../../components/Modal';
-import CalendarioMes from '../../components/CalendarioMes';
+import { useTiposEvento } from '../../context/TiposEventoContext';
 import useLiderPerfil from '../../hooks/useLiderPerfil';
 
-// Calendario del líder de ministerio: la MISMA cuadrícula del voluntario
-// (componente compartido CalendarioMes), pero informativa y resaltando los
-// eventos donde participa SU ministerio. El ministerio del líder sale del token
-// (GET /api/lider/perfil); los eventos, del mismo GET /api/calendario que ya
-// devuelve ministerio_ids/ministerios por evento y filtra por campus del token.
-// Aquí el líder NO marca disponibilidad: al tocar un día ve el detalle.
+// "Eventos de la iglesia" del líder: lista del mes (sin cuadrícula), de hoy en
+// adelante. Todos los eventos de la iglesia y, marcados, en los que sirve su
+// staff. La regla de "sirve tu staff" es la MISMA que usa Asignar puestos
+// (backend /lider/programar/fechas):
+//   - todos los domingos (servicio dominical);
+//   - un evento marcado para voluntarios que está abierto a todos los staffs,
+//     o que tiene a este staff entre sus ministerios (evento_ministerios).
+// Un evento que no es para voluntarios se muestra como informativo.
 
-const DIAS_LARGO = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const NAVY_900 = '#112540';
+const ORANGE_500 = '#FF6B2B';
+const ORANGE_600 = '#E0561B';
+const ORANGE_50 = '#FFF4EE';
+const GRAY_600 = '#5B6675';
+const GRAY_500 = '#7A8699';
+const GRAY_200 = '#E2E6EC';
+
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 const pad = (n) => String(n).padStart(2, '0');
 const mesDeHoy = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}`; };
-const todayISO = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`; };
-const sumaMes = (mes, n) => {
+const hoyISO = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`; };
+const sumaMes = (mes, n) => { const [a, m] = mes.split('-').map(Number); const d = new Date(a, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const dowDeISO = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d)).getUTCDay(); };
+const domingosDe = (mes) => {
   const [a, m] = mes.split('-').map(Number);
-  const d = new Date(Date.UTC(a, m - 1 + n, 1));
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
-};
-const dowDeISO = (iso) => {
-  const [a, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(a, m - 1, d)).getUTCDay();
-};
-const esDomingo = (iso) => dowDeISO(iso) === 0;
-const fechaLarga = (iso) => {
-  const [a, m, d] = iso.split('-').map(Number);
-  return `${DIAS_LARGO[dowDeISO(iso)]} ${d} de ${MESES[m - 1]} de ${a}`;
+  const out = [];
+  for (let d = 1; d <= new Date(a, m, 0).getDate(); d++) {
+    const iso = `${mes}-${pad(d)}`;
+    if (dowDeISO(iso) === 0) out.push(iso);
+  }
+  return out;
 };
 
-// Un evento del calendario → item normalizado con el shape de CalendarioMes.
-const aItem = (ev) => ({
-  tipo: 'evento',
-  tipo_evento: ev.tipo,
-  nombre: ev.nombre,
-  evento_id: ev.id,
-  id: ev.id,
-  fecha: (ev.fecha || '').slice(0, 10),
-  tipo_color: ev.tipo_color,
-  ministerio_ids: Array.isArray(ev.ministerio_ids) ? ev.ministerio_ids : [],
-  ministerios: Array.isArray(ev.ministerios) ? ev.ministerios : [],
-});
+const CSS = `
+.evl-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.evl-mes{font-size:15px;font-weight:800;color:${NAVY_900};text-transform:capitalize;flex:1;}
+.evl-filtro{display:flex;gap:8px;margin-bottom:12px;}
+.evl-lista{display:flex;flex-direction:column;gap:8px;}
+.evl-fila{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid ${GRAY_200};border-radius:14px;background:#fff;border-left-width:5px;}
+.evl-fila.mio{background:${ORANGE_50};border-color:#F7CDB6;}
+.evl-dia{width:48px;flex-shrink:0;text-align:center;border-radius:10px;padding:5px 0;}
+.evl-dia-n{font-size:19px;font-weight:800;line-height:1.1;}
+.evl-dia-d{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;}
+.evl-info{flex:1;min-width:0;}
+.evl-nombre{font-size:15px;font-weight:800;color:${NAVY_900};line-height:1.25;}
+.evl-tipo{font-size:12.5px;color:${GRAY_600};margin-top:2px;}
+.evl-sirve{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:800;color:${ORANGE_600};}
+.evl-ir{flex-shrink:0;font-size:13px;font-weight:800;color:#fff;background:${ORANGE_500};padding:9px 12px;border-radius:10px;text-decoration:none;white-space:nowrap;}
+.evl-msg{padding:18px;text-align:center;font-size:13px;color:${GRAY_500};}
+`;
+
+const FLECHA = { fontFamily: 'inherit', fontWeight: 800, fontSize: 16, width: 34, height: 34, borderRadius: 10, border: `1px solid ${GRAY_200}`, background: '#fff', color: NAVY_900, cursor: 'pointer' };
+const PILL = (on) => ({ fontFamily: 'inherit', fontWeight: 800, fontSize: 14, minHeight: 40, padding: '0 16px', borderRadius: 999, cursor: 'pointer', border: `1.5px solid ${on ? NAVY_900 : GRAY_200}`, background: on ? NAVY_900 : '#fff', color: on ? '#fff' : NAVY_900 });
+
+// Tinte suave del color del tipo para la cajita de la fecha.
+function tinte(hex, a) {
+  let h = (hex || '#9CB0CC').replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
 
 export default function CalendarioLider() {
-  const { ministerioId, nombre: ministerioNombre } = useLiderPerfil();
+  const { ministerioId } = useLiderPerfil();
+  const { tipoColor = {} } = useTiposEvento() || {};
   const [mes, setMes] = useState(mesDeHoy);
   const [eventos, setEventos] = useState([]);
   const [cargando, setCargando] = useState(true);
-  const [sel, setSel] = useState(null);
-
-  const hoyISO = todayISO();
-  const year = mes.slice(0, 4);
-
-  // Campus solo para el theming (el backend ya filtra por el campus del token).
-  const campus = (typeof localStorage !== 'undefined' && localStorage.getItem('campus_activo')) || 'ags';
-  const accent = temaCampus(campus).accent;
+  const [soloMio, setSoloMio] = useState(false);
+  const year = Number(mes.slice(0, 4));
 
   useEffect(() => {
     let vivo = true;
-    setCargando(true);
-    calendarioApi.getAll({ year })
-      .then(({ data }) => { if (vivo) setEventos(Array.isArray(data) ? data : []); })
-      .catch(() => { if (vivo) setEventos([]); })
-      .finally(() => { if (vivo) setCargando(false); });
+    (async () => {
+      setCargando(true);
+      try {
+        const { data } = await calendarioApi.getAll({ year });
+        if (vivo) setEventos(Array.isArray(data) ? data : []);
+      } catch {
+        if (vivo) setEventos([]);
+      } finally {
+        if (vivo) setCargando(false);
+      }
+    })();
     return () => { vivo = false; };
   }, [year]);
 
-  // Eventos indexados por fecha (para pintar la celda de ese día).
-  const eventosPorFecha = useMemo(() => {
-    const map = new Map();
-    for (const ev of eventos) {
-      const it = aItem(ev);
-      if (!it.fecha) continue;
-      if (!map.has(it.fecha)) map.set(it.fecha, []);
-      map.get(it.fecha).push(it);
-    }
-    return map;
-  }, [eventos]);
+  const filas = useMemo(() => {
+    const hoy = hoyISO();
+    const mios = (ev) => ev.para_voluntarios === true && (
+      ev.evento_abierto === true
+      || (ev.ministerio_ids || []).map(String).includes(String(ministerioId)));
+    const lista = [
+      ...domingosDe(mes).map(f => ({ clave: `${f}|dom`, fecha: f, evento_id: null, nombre: 'Servicio dominical', tipo: 'Servicio dominical', mio: true })),
+      ...eventos
+        .filter(ev => String(ev.fecha || '').slice(0, 7) === mes)
+        .map(ev => ({ clave: `${String(ev.fecha).slice(0, 10)}|${ev.id}`, fecha: String(ev.fecha).slice(0, 10), evento_id: ev.id, nombre: ev.nombre, tipo: ev.tipo, mio: mios(ev) })),
+    ].filter(f => f.fecha >= hoy);
+    lista.sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.evento_id == null ? -1 : 1));
+    return soloMio ? lista.filter(f => f.mio) : lista;
+  }, [eventos, mes, ministerioId, soloMio]);
 
-  // Items de un día: sus eventos + (si es domingo) el servicio genérico, para que
-  // la cuadrícula pinte "Servicio" en domingos igual que el calendario del voluntario.
-  const itemsDe = (fecha) => {
-    const base = eventosPorFecha.has(fecha) ? [...eventosPorFecha.get(fecha)] : [];
-    if (esDomingo(fecha)) base.push({ tipo: 'domingo', fecha });
-    return base;
-  };
-
-  // ¿Participa MI ministerio en este item (evento)? Comparación tolerante a tipos.
-  const participaMiMinisterio = (item) => {
-    if (!ministerioId || item.tipo !== 'evento') return false;
-    return (item.ministerio_ids || []).map(String).includes(String(ministerioId));
-  };
-
-  // Lista de abajo: solo eventos especiales del mes visible, de hoy en adelante.
-  const indice = useMemo(() => {
-    return eventos
-      .map(aItem)
-      .filter(d => d.fecha && d.fecha.slice(0, 7) === mes && (!hoyISO || d.fecha >= hoyISO))
-      .sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
-  }, [eventos, mes, hoyISO]);
-
-  const eventosDelDia = sel ? (eventosPorFecha.get(sel) || []) : [];
+  const [, m] = mes.split('-').map(Number);
 
   return (
-    <div style={{ width: '100%' }}>
-      <CalendarioMes
-        mes={mes}
-        hoyISO={hoyISO}
-        onPrev={() => setMes(m => sumaMes(m, -1))}
-        onNext={() => setMes(m => sumaMes(m, 1))}
-        onHoy={() => setMes(mesDeHoy())}
-        cargando={cargando}
-        loadingText="Cargando el calendario…"
-        itemsDe={itemsDe}
-        indice={indice}
-        sel={sel}
-        onTocarDia={setSel}
-        accent={accent}
-        destacarItem={participaMiMinisterio}
-        destacadoBadge="Tu ministerio"
-        indexEmptyText="No hay eventos especiales este mes."
-      />
+    <div>
+      <style>{CSS}</style>
 
-      {sel && (
-        <Modal title={fechaLarga(sel)} onClose={() => setSel(null)}>
-          <div style={{ fontFamily: '"DM Sans",-apple-system,system-ui,sans-serif', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {esDomingo(sel) && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, background: '#9CB0CC' }} />
-                <span style={{ fontSize: 17, fontWeight: 600, color: '#112540' }}>Servicio dominical</span>
-              </div>
-            )}
+      <div className="evl-nav">
+        <div className="evl-mes">{MESES[m - 1]} {year}</div>
+        <button style={FLECHA} onClick={() => setMes(x => sumaMes(x, -1))} aria-label="Mes anterior">‹</button>
+        <button style={FLECHA} onClick={() => setMes(x => sumaMes(x, 1))} aria-label="Mes siguiente">›</button>
+      </div>
 
-            {eventosDelDia.length === 0 && !esDomingo(sel) ? (
-              <div style={{ fontSize: 15, color: '#5A6472' }}>Sin eventos este día.</div>
-            ) : eventosDelDia.map(ev => {
-              const mio = participaMiMinisterio(ev);
-              return (
-                <div key={ev.id} style={{
-                  border: `1px solid ${mio ? accent : '#E2E6EC'}`, borderRadius: 12, padding: '13px 15px',
-                  background: mio ? 'rgba(0,0,0,0.015)' : '#fff',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                    <span style={{ fontSize: 17, fontWeight: 600, color: '#112540' }}>{ev.nombre}</span>
-                    {mio && (
-                      <span style={{
-                        fontSize: 15, fontWeight: 700, color: accent, background: 'rgba(0,0,0,0.02)',
-                        border: `1px solid ${accent}`, borderRadius: 999, padding: '1px 10px', whiteSpace: 'nowrap', flexShrink: 0,
-                      }}>Tu ministerio</span>
-                    )}
-                  </div>
-                  <div style={{ fontSize: 15, color: '#5A6472', marginTop: 4 }}>{ev.tipo_evento}</div>
+      <div className="evl-filtro">
+        <button style={PILL(!soloMio)} onClick={() => setSoloMio(false)} aria-pressed={!soloMio}>Todos</button>
+        <button style={PILL(soloMio)} onClick={() => setSoloMio(true)} aria-pressed={soloMio}>Donde sirve mi staff</button>
+      </div>
 
-                  <div style={{ marginTop: 10 }}>
-                    <div style={{ fontSize: 15, fontWeight: 600, color: '#3D4654', marginBottom: 6 }}>
-                      {ev.ministerios.length > 0 ? 'Ministerios que participan' : 'Evento abierto a todos los ministerios'}
-                    </div>
-                    {ev.ministerios.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                        {ev.ministerios.map(m => {
-                          const esMio = String(m.id) === String(ministerioId);
-                          return (
-                            <span key={m.id} style={{
-                              display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 15,
-                              padding: '4px 11px', borderRadius: 999,
-                              border: `1px solid ${esMio ? accent : '#E2E6EC'}`,
-                              color: esMio ? accent : '#3D4654', fontWeight: esMio ? 700 : 500,
-                            }}>
-                              <span style={{ width: 9, height: 9, borderRadius: '50%', background: m.color || '#64748B', flexShrink: 0 }} />
-                              {m.nombre}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
+      {cargando ? (
+        <div className="evl-msg">Cargando…</div>
+      ) : filas.length === 0 ? (
+        <div className="evl-msg">{soloMio ? 'Tu staff no sirve en ninguna fecha que quede en este mes.' : 'Ya no quedan eventos en este mes.'}</div>
+      ) : (
+        <div className="evl-lista">
+          {filas.map((f) => {
+            const color = tipoColor[f.tipo] || (f.evento_id == null ? '#9CB0CC' : '#64748B');
+            const destino = `/lider_ministerio/programar?fecha=${f.fecha}${f.evento_id != null ? `&evento=${f.evento_id}` : ''}`;
+            return (
+              <div key={f.clave} className={`evl-fila${f.mio ? ' mio' : ''}`} style={{ borderLeftColor: color }}>
+                <div className="evl-dia" style={{ background: tinte(color, 0.16), color: NAVY_900 }}>
+                  <div className="evl-dia-n">{Number(f.fecha.slice(8, 10))}</div>
+                  <div className="evl-dia-d" style={{ color: GRAY_600 }}>{DIAS[dowDeISO(f.fecha)]}</div>
                 </div>
-              );
-            })}
-
-            {ministerioNombre && (
-              <div style={{ fontSize: 15, color: '#7A8699' }}>
-                Tu ministerio: <strong style={{ color: '#3D4654' }}>{ministerioNombre}</strong>
+                <div className="evl-info">
+                  <div className="evl-nombre">{f.nombre}</div>
+                  {f.tipo && f.tipo !== f.nombre && <div className="evl-tipo">{f.tipo}</div>}
+                  {f.mio && <span className="evl-sirve">Sirve tu staff</span>}
+                </div>
+                {f.mio && <Link to={destino} className="evl-ir">Asignar</Link>}
               </div>
-            )}
-          </div>
-        </Modal>
+            );
+          })}
+        </div>
       )}
     </div>
   );

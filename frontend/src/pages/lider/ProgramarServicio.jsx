@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { liderProgramarApi, liderPosicionesApi } from '../../services/api';
 import SelectorFechasMinisterio from '../../components/SelectorFechasMinisterio';
 
@@ -105,6 +105,13 @@ const veces = (n) => (n === 0 ? 'no le ha tocado' : n === 1 ? 'le tocó 1 vez' :
 
 export default function ProgramarServicio() {
   const [fechaSel, setFechaSel] = useState(null);  // la elige el selector
+  const [params] = useSearchParams();
+  const [fechaInicial] = useState(() => {
+    const f = params.get('fecha');
+    if (!f || !/^\d{4}-\d{2}-\d{2}$/.test(f)) return null;
+    const ev = Number(params.get('evento'));
+    return { fecha: f, evento_id: Number.isInteger(ev) && ev > 0 ? ev : null };
+  });
   const [detalle, setDetalle] = useState(null);
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
   const [posiciones, setPosiciones] = useState([]);
@@ -258,6 +265,7 @@ export default function ProgramarServicio() {
         onError={setError}
         onFechas={setFechasMes}
         faltaEn={faltaEn}
+        inicial={fechaInicial}
         reloadSignal={recargaFechas}
       />
 

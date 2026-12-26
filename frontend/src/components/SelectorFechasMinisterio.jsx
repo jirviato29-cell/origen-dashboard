@@ -88,10 +88,13 @@ const dowDeISO = (iso) => {
 // Clave estable de una fecha (fecha + evento, o 'dom' para domingos sin evento).
 const claveFecha = (f) => `${f.fecha}|${f.evento_id ?? 'dom'}`;
 
-export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, faltaEn, reloadSignal = 0 }) {
+export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, faltaEn, inicial, reloadSignal = 0 }) {
   // Mismos mapas de color que el calendario de stewardship (provider app-wide).
   const { tipoColor = {} } = useTiposEvento() || {};
-  const [mes, setMes] = useState(mesDeHoy);
+  // `inicial` ({ fecha, evento_id }) abre directo en esa fecha, p. ej. desde
+  // Eventos de la iglesia.
+  const [mes, setMes] = useState(() => (inicial?.fecha ? inicial.fecha.slice(0, 7) : mesDeHoy()));
+  const [claveInicial, setClaveInicial] = useState(() => (inicial?.fecha ? claveFecha(inicial) : null));
   const [fechas, setFechas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [sel, setSel] = useState(null); // clave de la fecha elegida
@@ -110,9 +113,11 @@ export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, 
         onError?.('');
         // Conserva la selección si sigue existiendo; si no, elige la primera.
         setSel(prev => {
+          if (claveInicial && lista.some(f => claveFecha(f) === claveInicial)) return claveInicial;
           const sigue = prev && lista.some(f => claveFecha(f) === prev);
           return sigue ? prev : (lista.length ? claveFecha(lista[0]) : null);
         });
+        setClaveInicial(null);
       } catch (err) {
         if (vivo) {
           onError?.(err.response?.data?.error || 'No se pudieron cargar las fechas');
