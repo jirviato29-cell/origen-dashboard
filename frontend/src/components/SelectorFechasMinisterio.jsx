@@ -88,7 +88,9 @@ const dowDeISO = (iso) => {
 // Clave estable de una fecha (fecha + evento, o 'dom' para domingos sin evento).
 const claveFecha = (f) => `${f.fecha}|${f.evento_id ?? 'dom'}`;
 
-export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, faltaEn, inicial, reloadSignal = 0 }) {
+// `cargarFechas` (opcional) cambia de dónde salen las fechas; por omisión, las
+// del staff del líder. Stewardship lo usa con las de todos los staffs.
+export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, faltaEn, inicial, reloadSignal = 0, cargarFechas }) {
   // Mismos mapas de color que el calendario de stewardship (provider app-wide).
   const { tipoColor = {} } = useTiposEvento() || {};
   // `inicial` ({ fecha, evento_id }) abre directo en esa fecha, p. ej. desde
@@ -105,7 +107,7 @@ export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, 
     setCargando(true);
     (async () => {
       try {
-        const { data } = await liderProgramarApi.getFechas(mes);
+        const { data } = await (cargarFechas || liderProgramarApi.getFechas)(mes);
         if (!vivo) return;
         const lista = Array.isArray(data.fechas) ? data.fechas : [];
         setFechas(lista);

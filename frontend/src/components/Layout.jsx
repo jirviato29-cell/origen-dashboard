@@ -49,6 +49,7 @@ const ROUTE_INFO = {
   '/stewardship/bienvenida-a-casa':     { section: 'Stewardship',        title: 'Bienvenida a Casa' },
   '/stewardship/calendario':            { section: 'Stewardship',        title: 'Calendario' },
   '/stewardship/voluntarios':           { section: 'Stewardship',        title: 'Directorio de voluntarios' },
+  '/stewardship/roles':                 { section: 'Stewardship',        title: 'Roles de los staffs' },
   '/stewardship/equipos':               { section: 'Stewardship',        title: 'Líderes y equipos' },
   '/stewardship/avisos':                { section: 'Stewardship',        title: 'Avisos' },
   '/stewardship/configuracion':         { section: 'Stewardship',        title: 'Configuración' },

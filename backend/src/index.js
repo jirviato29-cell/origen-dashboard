@@ -10,6 +10,7 @@ const authRouter          = require('./routes/auth');
 const authVoluntarioRouter = require('./routes/authVoluntario');
 const usuariosRouter      = require('./routes/usuarios');
 const equiposRouter       = require('./routes/equipos');
+const rolesStaffsRouter = require('./routes/rolesStaffs');
 const voluntariosRouter   = require('./routes/voluntarios');
 const liderVoluntariosRouter = require('./routes/liderVoluntarios');
 const liderPosicionesRouter = require('./routes/liderPosiciones');
@@ -81,6 +82,8 @@ app.use('/api/usuarios',    usuariosRouter);
 // Protegido: mismo requireAdmin (stewardship/administracion). Vista global de
 // ministerios con su lider y voluntarios con cuenta. Solo lectura, por campus.
 app.use('/api/equipos',     equiposRouter);
+// Roles de todos los staffs por fecha (solo lectura, stewardship).
+app.use('/api/roles',       rolesStaffsRouter);
 app.use('/api/voluntarios', voluntariosRouter);
 // Protegido: el router exige token y rol de líder/staff (requireLider).
 app.use('/api/lider/voluntarios', liderVoluntariosRouter);

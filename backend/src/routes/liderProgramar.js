@@ -428,6 +428,43 @@ router.post('/asignar', async (req, res) => {
   }
 });
 
+// ── POST /api/lider/programar/rol-mandado ─────────────────────────────────────
+// Body { fecha, evento_id (null=domingo) }. Guarda que el líder tocó "Sí,
+// mandar" para esa fecha, para que stewardship lo vea en Roles. Si la tabla
+// roles_enviados todavía no existe en la base, responde guardado:false y no
+// falla (el envío por WhatsApp personal no depende de esto).
+router.post('/rol-mandado', async (req, res) => {
+  const fecha = req.body?.fecha;
+  if (!esFechaISO(fecha)) return res.status(400).json({ error: 'Falta la fecha en formato YYYY-MM-DD' });
+  const eventoId = parseEventoId(req.body?.evento_id);
+  if (eventoId === false) return res.status(400).json({ error: 'evento_id inválido' });
+  const client = await pool.connect();
+  try {
+    const ctx = await contextoLider(req, res);
+    if (!ctx) return;
+    const contexto = await fechaProgramable(client, ctx, fecha, eventoId);
+    if (!contexto) return res.status(404).json({ error: 'En esa fecha no sirve tu ministerio' });
+    try {
+      await client.query(
+        `INSERT INTO roles_enviados (ministerio_id, fecha, evento_id, campus, enviado_por, modo)
+         VALUES ($1, $2, $3, $4, $5, 'personal')
+         ON CONFLICT (ministerio_id, fecha, COALESCE(evento_id, 0))
+         DO UPDATE SET enviado_at = now(), enviado_por = EXCLUDED.enviado_por`,
+        [ctx.ministerioId, contexto.fecha, contexto.evento_id, ctx.campus, req.authUsuario?.id ?? null]
+      );
+    } catch (e) {
+      if (e.code === '42P01') return res.json({ guardado: false });
+      throw e;
+    }
+    return res.json({ guardado: true });
+  } catch (err) {
+    console.error('[lider/programar] POST /rol-mandado:', err);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  } finally {
+    client.release();
+  }
+});
+
 // ── DELETE /api/lider/programar/asignar/:asignacionId ─────────────────────────
 router.delete('/asignar/:asignacionId', async (req, res) => {
   const id = Number(req.params.asignacionId);

@@ -245,6 +245,7 @@ export const liderProgramarApi = {
   }),
   asignar:    (data)            => http.post('/lider/programar/asignar', data),
   quitar:     (asignacionId)    => http.delete(`/lider/programar/asignar/${asignacionId}`),
+  rolMandado: (fecha, eventoId) => http.post('/lider/programar/rol-mandado', { fecha, evento_id: eventoId ?? null }),
 };
 
 // ─── Disponibilidad del voluntario ────────────────────────────────────────────
@@ -342,6 +343,14 @@ export const ministeriosApi = {
 // Solo lectura. El backend filtra por el campus del contexto (requireAdmin).
 export const equiposApi = {
   getAll: () => http.get('/equipos'),
+};
+
+// Roles de todos los staffs por fecha (stewardship, solo lectura).
+export const rolesApi = {
+  getFechas: (mes)             => http.get('/roles/fechas', { params: { mes } }),
+  getRoles:  (fecha, eventoId) => http.get('/roles', {
+    params: eventoId != null ? { fecha, evento_id: eventoId } : { fecha },
+  }),
 };
 
 // ─── Exports ──────────────────────────────────────────────────────────────────

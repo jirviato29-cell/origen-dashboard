@@ -34,6 +34,7 @@ import StewardshipBalancePage from './pages/stewardship/BalancePage';
 import CalendarioPage from './pages/stewardship/CalendarioPage';
 import VoluntariosPage from './pages/stewardship/VoluntariosPage';
 import EquiposPage from './pages/stewardship/EquiposPage';
+import RolesStaffsPage from './pages/stewardship/RolesStaffsPage';
 import Avisos from './pages/stewardship/Avisos';
 import BienvenidaCasaPage from './pages/anfitriones/BienvenidaCasaPage';
 import { LiderVoluntarios, LiderPosiciones, LiderProgramar, LiderTablero, LiderCalendario } from './pages/lider/PanelLider';
@@ -160,6 +161,7 @@ function AppRoutes() {
         <Route path="bienvenida-a-casa"  element={<BienvenidaCasaPage />} />
         <Route path="voluntarios"        element={<VoluntariosPage />} />
         <Route path="calendario"         element={<CalendarioPage />} />
+        <Route path="roles"              element={<RolesStaffsPage />} />
         <Route path="equipos"            element={<EquiposPage />} />
         <Route path="avisos"             element={<Avisos />} />
         <Route path="configuracion"      element={<ConfiguracionPage />} />

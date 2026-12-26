@@ -390,7 +390,7 @@ export default function ProgramarServicio() {
                           <div className="prg-rol-aviso">Sin WhatsApp registrado (a ellos no les llega): {sinWa.map(v => v.nombre).join(', ')}.</div>
                         )}
                         <div className="prg-rol-btns">
-                          <button type="button" className="prg-rol-btn" style={{ ...FUENTE_BTN, flex: 1 }} onClick={() => setVerRol(ROL_SIMULADO ? 'resultado' : 'mandar')} disabled={!conWa.length}>
+                          <button type="button" className="prg-rol-btn" style={{ ...FUENTE_BTN, flex: 1 }} onClick={() => { setVerRol(ROL_SIMULADO ? 'resultado' : 'mandar'); liderProgramarApi.rolMandado(fechaSel.fecha, fechaSel.evento_id).catch(() => {}); }} disabled={!conWa.length}>
                             Sí, mandar
                           </button>
                           <button type="button" className="prg-rol-volver" style={{ ...FUENTE_BTN, flex: 1 }} onClick={() => setVerRol('no')}>
