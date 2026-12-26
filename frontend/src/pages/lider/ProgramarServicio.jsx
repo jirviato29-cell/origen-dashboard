@@ -77,6 +77,7 @@ const CSS = `
 .prg-rol-tn{font-size:13.5px;font-weight:700;color:${NAVY_900};}
 .prg-rol-tp{font-size:12.5px;color:${GRAY_600};}
 .prg-rol-te{font-size:12px;font-weight:800;margin-left:auto;}
+.prg-rol-sim{font-size:11.5px;font-weight:700;color:${GRAY_500};}
 .prg-rol-aviso{font-size:12.5px;font-weight:700;color:#B7791F;background:#FFF7E6;border-radius:10px;padding:8px 10px;}
 .prg-rol-btns{display:flex;gap:8px;flex-wrap:wrap;}
 .prg-rol-volver{width:100%;min-height:46px;border-radius:12px;border:1.5px solid ${GRAY_200};background:#fff;color:${NAVY_900};font-size:15px;cursor:pointer;}
@@ -144,6 +145,11 @@ function mensajeRol(v, fechaSel) {
   }
   return `Hola, ${nombre}. ${dondeCuando.charAt(0).toUpperCase() + dondeCuando.slice(1)} te toca el puesto de ${v.posicion}. ¿Me confirmas en tu portal que sí puedes? Gracias, familia.`;
 }
+// Solo en la vista previa: "Sí, mandar" enseña cómo se verá cuando esté
+// conectada la línea de WhatsApp de Meta. En el sistema real, mientras no haya
+// línea, se usa el modo uno por uno desde el WhatsApp del líder.
+const ROL_SIMULADO = import.meta.env.VITE_ROL_SIMULADO === '1';
+
 const telWa = (w) => {
   const d = String(w || '').replace(/\D/g, '').slice(-10);
   return d.length === 10 ? `52${d}` : null;
@@ -384,13 +390,39 @@ export default function ProgramarServicio() {
                           <div className="prg-rol-aviso">Sin WhatsApp registrado (a ellos no les llega): {sinWa.map(v => v.nombre).join(', ')}.</div>
                         )}
                         <div className="prg-rol-btns">
-                          <button type="button" className="prg-rol-btn" style={{ ...FUENTE_BTN, flex: 1 }} onClick={() => setVerRol('mandar')} disabled={!conWa.length}>
+                          <button type="button" className="prg-rol-btn" style={{ ...FUENTE_BTN, flex: 1 }} onClick={() => setVerRol(ROL_SIMULADO ? 'resultado' : 'mandar')} disabled={!conWa.length}>
                             Sí, mandar
                           </button>
                           <button type="button" className="prg-rol-volver" style={{ ...FUENTE_BTN, flex: 1 }} onClick={() => setVerRol('no')}>
                             Regresar a revisar
                           </button>
                         </div>
+                      </div>
+                    )}
+
+                    {verRol === 'resultado' && (
+                      <div className="prg-rol-conf">
+                        <div className="prg-rol-conf-t">Listo, ya se mandó el rol</div>
+                        <div className="prg-rol-sim">Vista previa: es una simulación, todavía no se manda nada de verdad.</div>
+                        <div className="prg-rol-tabla">
+                          {conWa.map(v => (
+                            <div key={v.voluntario_id} className="prg-rol-tr">
+                              <span className="prg-rol-tn">{v.nombre}</span>
+                              <span className="prg-rol-tp">{v.posicion}</span>
+                              <span className="prg-rol-te" style={{ color: '#0F7A49' }}>Le llegó</span>
+                            </div>
+                          ))}
+                        </div>
+                        {(() => {
+                          const falta = conWa.filter(v => v.estado_confirmacion !== 'confirmado');
+                          return falta.length > 0 && (
+                            <div className="prg-rol-aviso">Todavía no confirman: {falta.map(v => v.nombre).join(', ')}. Su mensaje les pidió confirmar.</div>
+                          );
+                        })()}
+                        {sinWa.length > 0 && (
+                          <div className="prg-rol-aviso">No se les mandó porque no tienen WhatsApp registrado: {sinWa.map(v => v.nombre).join(', ')}.</div>
+                        )}
+                        <button type="button" className="prg-rol-volver" style={FUENTE_BTN} onClick={() => setVerRol('no')}>Terminar</button>
                       </div>
                     )}
 
