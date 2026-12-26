@@ -930,7 +930,7 @@ export default function VoluntariosPage() {
                   style={{ border: `1px solid ${GRAY_200}`, background: 'white', color: GRAY_700, fontSize: 13 }}
                   onClick={() => { setShowGestionar(v => !v); setMinMsgErr(''); setConfirmDelMin(null); setEditingMin(null); setNuevoMinNombre(''); setNuevoMinColor('#64748B'); }}
                 >
-                  <I.pin size={13} /> {showGestionar ? 'Cerrar gestión' : 'Gestionar ministerios'}
+                  <I.pin size={13} /> {showGestionar ? 'Cerrar gestión' : 'Gestionar staffs'}
                 </button>
               )}
               {canWrite && (
@@ -949,7 +949,7 @@ export default function VoluntariosPage() {
               background: 'var(--surface)', maxWidth: 540,
             }}>
               <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: GRAY_500, marginBottom: 10 }}>
-                Ministerios del campus
+                Staffs del campus
               </div>
 
               {/* Nuevo ministerio — ARRIBA */}
@@ -959,12 +959,12 @@ export default function VoluntariosPage() {
                     type="color"
                     value={nuevoMinColor}
                     onChange={e => setNuevoMinColor(e.target.value)}
-                    title="Color del ministerio"
+                    title="Color del staff"
                     style={{ width: 32, height: 32, padding: 2, border: `1.5px solid ${GRAY_200}`, borderRadius: 7, cursor: 'pointer', flexShrink: 0 }}
                   />
                   <input
                     type="text"
-                    placeholder="Nuevo ministerio…"
+                    placeholder="Nuevo staff…"
                     value={nuevoMinNombre}
                     onChange={e => setNuevoMinNombre(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') handleCrearMin(); }}

@@ -84,7 +84,7 @@ export default function GestorMinisterios({ onChange }) {
   return (
     <div style={{ border: `1px solid ${GRAY_200}`, borderRadius: 10, padding: '14px 16px', background: 'var(--surface)', maxWidth: 540 }}>
       <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: GRAY_500, marginBottom: 10 }}>
-        Ministerios del campus
+        Staffs del campus
       </div>
 
       {/* Nuevo ministerio */}
@@ -94,12 +94,12 @@ export default function GestorMinisterios({ onChange }) {
             type="color"
             value={nuevoColor}
             onChange={e => setNuevoColor(e.target.value)}
-            title="Color del ministerio"
+            title="Color del staff"
             style={{ width: 32, height: 32, padding: 2, border: `1.5px solid ${GRAY_200}`, borderRadius: 7, cursor: 'pointer', flexShrink: 0 }}
           />
           <input
             type="text"
-            placeholder="Nuevo ministerio…"
+            placeholder="Nuevo staff…"
             value={nuevoNombre}
             onChange={e => setNuevoNombre(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') crear(); }}
