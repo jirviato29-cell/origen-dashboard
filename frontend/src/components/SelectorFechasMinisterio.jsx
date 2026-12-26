@@ -17,8 +17,6 @@ import { useTiposEvento } from '../context/TiposEventoContext';
 
 const NAVY_900   = '#112540';
 const ORANGE_500 = '#FF6B2B';
-const ORANGE_600 = '#E0561B';
-const ORANGE_50  = '#FFF4EE';
 const GRAY_500   = '#7A8699';
 const GRAY_300   = '#CBD2DC';
 const GRAY_200   = '#E2E6EC';
@@ -29,21 +27,14 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 const CSS = `
-.sfm-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 12px;}
-.sfm-mes{font-size:15px;font-weight:800;color:${NAVY_900};letter-spacing:-.02em;text-transform:capitalize;text-align:center;}
-
-/* Grid que acomoda TODAS las fechas del mes en varias filas, sin scroll. */
-.sfm-fechas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:2px 0 4px;}
-@media(max-width:560px){.sfm-fechas{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));}}
-.sfm-chip{min-width:0;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid ${GRAY_200};background:#fff;display:flex;flex-direction:column;gap:6px;}
-.sfm-chip-top{display:flex;align-items:baseline;gap:6px;}
-.sfm-chip-num{font-size:19px;font-weight:800;color:${NAVY_900};line-height:1;font-variant-numeric:tabular-nums;}
-.sfm-chip-dow{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${GRAY_500};}
-.sfm-chip-nombre{font-size:12px;font-weight:700;color:${NAVY_900};line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
-/* Contadores compactos: tres números con color (verde/rojo/gris). */
-.sfm-una{font-size:11.5px;font-weight:700;color:${GRAY_500};}
-.sfm-chip-asig{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.02em;padding:2px 7px;border-radius:5px;background:${ORANGE_50};color:${ORANGE_600};align-self:flex-start;}
-
+.sfm-nav{display:flex;align-items:center;gap:8px;margin:6px 0 8px;}
+.sfm-mes{font-size:15px;font-weight:800;color:${NAVY_900};text-transform:capitalize;flex:1;}
+/* Una sola fila que se desliza con el dedo; cada fecha es una pastilla chica. */
+.sfm-fechas{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+.sfm-pill{flex:0 0 auto;position:relative;}
+.sfm-ley{display:flex;align-items:center;gap:6px;font-size:12px;color:${GRAY_500};font-weight:600;}
+.sfm-ley-dot{width:9px;height:9px;border-radius:50%;background:${ORANGE_500};}
+.sfm-falta{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:${ORANGE_500};border:2px solid #fff;}
 .sfm-empty{padding:22px 16px;text-align:center;border:1px dashed ${GRAY_200};border-radius:12px;background:${GRAY_50};}
 .sfm-empty-t{font-size:13px;font-weight:700;color:${NAVY_900};}
 .sfm-empty-s{font-size:12px;color:${GRAY_500};margin-top:4px;}
@@ -60,17 +51,18 @@ const estiloFlecha = () => ({ ...FUENTE_BTN, fontSize: 16, width: 34, height: 34
 // Tarjeta de fecha pintada con el color de su tipo (fondo = tipoCellBg[tipo],
 // barra lateral = tipoColor[tipo]). Sin tipo/mapa → neutro. La SELECCIONADA se
 // distingue con un anillo naranja (boxShadow), sin perder el color del tipo.
-const estiloChip = (activa, cellBg, accent) => ({
+const estiloPill = (activa, accent) => ({
   ...FUENTE_BTN,
   cursor: 'pointer',
-  background: cellBg || '#fff',
-  borderStyle: 'solid',
-  borderWidth: '1.5px',
-  borderColor: GRAY_200,
-  borderLeftWidth: '4px',
-  borderLeftColor: accent || GRAY_300,
-  boxShadow: activa ? `0 0 0 2px ${ORANGE_500}, 0 6px 16px rgba(255,107,43,.20)` : 'none',
-  transition: 'box-shadow .12s, border-color .12s',
+  minHeight: 44,
+  padding: '0 16px',
+  borderRadius: 999,
+  fontSize: 15,
+  whiteSpace: 'nowrap',
+  border: `1.5px solid ${activa ? NAVY_900 : GRAY_200}`,
+  borderBottom: `3px solid ${activa ? NAVY_900 : (accent || GRAY_300)}`,
+  background: activa ? NAVY_900 : '#fff',
+  color: activa ? '#fff' : NAVY_900,
 });
 
 // ── Helpers de mes (aritmética UTC para no correr de día por zona) ────────────
@@ -96,9 +88,9 @@ const dowDeISO = (iso) => {
 // Clave estable de una fecha (fecha + evento, o 'dom' para domingos sin evento).
 const claveFecha = (f) => `${f.fecha}|${f.evento_id ?? 'dom'}`;
 
-export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, reloadSignal = 0 }) {
+export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, faltaEn, reloadSignal = 0 }) {
   // Mismos mapas de color que el calendario de stewardship (provider app-wide).
-  const { tipoCellBg = {}, tipoColor = {} } = useTiposEvento() || {};
+  const { tipoColor = {} } = useTiposEvento() || {};
   const [mes, setMes] = useState(mesDeHoy);
   const [fechas, setFechas] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -150,8 +142,8 @@ export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, 
       <style>{CSS}</style>
 
       <div className="sfm-nav">
-        <button style={estiloFlecha()} onClick={() => irAMes(-1)} aria-label="Mes anterior">‹</button>
         <div className="sfm-mes">{tituloMes(mes)}</div>
+        <button style={estiloFlecha()} onClick={() => irAMes(-1)} aria-label="Mes anterior">‹</button>
         <button style={estiloFlecha()} onClick={() => irAMes(1)} aria-label="Mes siguiente">›</button>
       </div>
 
@@ -160,29 +152,26 @@ export default function SelectorFechasMinisterio({ onSelect, onError, onFechas, 
       ) : fechas.length === 0 ? (
         <div className="sfm-empty">
           <div className="sfm-empty-t">No hay fechas próximas en este mes.</div>
-          <div className="sfm-empty-s">Se muestran solo las fechas de hoy en adelante donde sirve tu ministerio.</div>
+          <div className="sfm-empty-s">Se muestran solo las fechas de hoy en adelante donde sirve tu staff.</div>
         </div>
       ) : (
         <>
           <div className="sfm-fechas">
             {fechas.map((f) => {
               const activa = claveFecha(f) === sel;
-              // Color por NOMBRE de tipo, con los mismos mapas que stewardship.
-              const cellBg = f.tipo_evento ? tipoCellBg[f.tipo_evento] : null;
               const accent = f.tipo_evento ? tipoColor[f.tipo_evento] : null;
               return (
-                <button key={claveFecha(f)} className="sfm-chip" style={estiloChip(activa, cellBg, accent)}
-                  onClick={() => setSel(claveFecha(f))} title={f.nombre}>
-                  <div className="sfm-chip-top">
-                    <span className="sfm-chip-num">{diaDeISO(f.fecha)}</span>
-                    <span className="sfm-chip-dow">{DIAS_SEM[dowDeISO(f.fecha)]}</span>
-                  </div>
-                  <div className="sfm-chip-nombre">{f.nombre}</div>
-                  <div className="sfm-una">{f.disponibles} pueden · {f.asignados} con puesto</div>
+                <button key={claveFecha(f)} className="sfm-pill" style={estiloPill(activa, accent)}
+                  onClick={() => setSel(claveFecha(f))} title={f.nombre} aria-pressed={activa}>
+                  {DIAS_SEM[dowDeISO(f.fecha)]} {diaDeISO(f.fecha)}
+                  {faltaEn?.(f) && <span className="sfm-falta" aria-label="Le faltan puestos" />}
                 </button>
               );
             })}
           </div>
+          {faltaEn && fechas.some(f => faltaEn(f)) && (
+            <div className="sfm-ley"><span className="sfm-ley-dot" />Le faltan puestos por llenar</div>
+          )}
         </>
       )}
     </div>

@@ -173,6 +173,14 @@ export default function ProgramarServicio() {
     return cuenta;
   }, [rosterMes, detalle, fechaSel]);
 
+  // ¿A esa fecha le falta gente en algún puesto? (punto naranja en la fecha)
+  const faltaEn = (f) => {
+    if (!posiciones.length) return false;
+    const vs = fechaSel && detalle && claveFecha(f) === claveFecha(fechaSel) ? detalle.voluntarios : rosterMes[claveFecha(f)];
+    if (!vs) return false;
+    return posiciones.some(p => !vs.some(v => v.posicion_id === p.id));
+  };
+
   const refrescarFechas = () => setRecargaFechas(n => n + 1);
 
   async function asignar(v, posicionId) {
@@ -249,6 +257,7 @@ export default function ProgramarServicio() {
         onSelect={setFechaSel}
         onError={setError}
         onFechas={setFechasMes}
+        faltaEn={faltaEn}
         reloadSignal={recargaFechas}
       />
 
